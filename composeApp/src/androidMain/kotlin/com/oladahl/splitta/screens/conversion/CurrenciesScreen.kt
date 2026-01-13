@@ -1,6 +1,5 @@
 package com.oladahl.splitta.screens.conversion
 
-import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.oladahl.splitta.model.CurrencyUI
 import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.androidx.compose.koinViewModel
@@ -29,15 +29,26 @@ fun CurrenciesRoute() {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     CurrenciesScreen(
-        state = state
+        state = state,
+        onCurrencyClick = { viewModel.showDialog(it) },
+        onDismissCurrencyDetail = { viewModel.hideDialog() }
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CurrenciesScreen(
-    state: CurrenciesScreenState
+    state: CurrenciesScreenState,
+    onCurrencyClick: (CurrencyUI) -> Unit,
+    onDismissCurrencyDetail: () -> Unit
 ) {
+    if (state.selectedCurrency != null) {
+        CurrencyDetailDialog(
+            currency = state.selectedCurrency,
+            onDismissRequest = onDismissCurrencyDetail
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -64,9 +75,7 @@ private fun CurrenciesScreen(
                 items(state.currencies) { currency ->
                     CurrencyItem(
                         currency = currency,
-                        onClick = {
-                            Log.d("TestHej", currency.toString())
-                        }
+                        onClick = { onCurrencyClick(currency) }
                     )
                     HorizontalDivider()
                 }
@@ -84,7 +93,9 @@ private fun CurrenciesScreen(
 fun ConversionScreenPreview() {
     SplittaTheme() {
         CurrenciesScreen(
-            state = CurrenciesScreenState()
+            state = CurrenciesScreenState(),
+            onCurrencyClick = {},
+            onDismissCurrencyDetail = {}
         )
     }
 }

@@ -10,7 +10,7 @@ data class CurrencyUI(
     val code: String,
     val rate: Double,
     val country: String,
-    @field:DrawableRes val flagIcon: Int
+    val flagIcon: Int
 ) {
     companion object {
         fun forPreview(): CurrencyUI {
@@ -25,13 +25,15 @@ data class CurrencyUI(
 }
 
 fun Currency.mapToCurrencyUI(): CurrencyUI {
-    // TODO: Can fail if code is incorrect
-    val currency = CurrencyCode.valueOf(this.code)
-
-    return CurrencyUI(
-        code = this.code,
-        rate = this.rate,
-        country = currency.country,
-        flagIcon = currency.flag.mapToDrawableResource()
-    )
+    try {
+        val currency = CurrencyCode.valueOf(this.code) // This can fail if code is incorrect
+        return CurrencyUI(
+            code = this.code,
+            rate = this.rate,
+            country = currency.country,
+            flagIcon = currency.flag.mapToDrawableResource()
+        )
+    } catch (_: Exception) {
+        return CurrencyUI.forPreview()
+    }
 }

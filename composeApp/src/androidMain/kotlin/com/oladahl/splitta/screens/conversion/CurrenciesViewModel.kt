@@ -13,10 +13,12 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 
 data class CurrenciesScreenState(
     val isLoading: Boolean = false,
-    val currencies: List<CurrencyUI> = emptyList()
+    val currencies: List<CurrencyUI> = emptyList(),
+    val selectedCurrency: CurrencyUI? = null
 )
 
 class CurrenciesViewModel(
@@ -56,5 +58,13 @@ class CurrenciesViewModel(
                 }
             }
             .launchIn(viewModelScope)
+    }
+
+    fun showDialog(currency: CurrencyUI) {
+        _state.update { it.copy(selectedCurrency = currency) }
+    }
+
+    fun hideDialog() {
+        _state.update { it.copy(selectedCurrency = null) }
     }
 }
