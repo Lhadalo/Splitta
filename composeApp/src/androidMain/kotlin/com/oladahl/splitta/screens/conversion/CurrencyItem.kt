@@ -1,6 +1,7 @@
 package com.oladahl.splitta.screens.conversion
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,14 +15,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.oladahl.splitta.R
-import com.oladahl.splitta.domain.model.CurrencyCode
+import androidx.compose.ui.unit.sp
+import com.oladahl.splitta.model.CurrencyUI
 import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
-fun ConversionRateItem(
-    code: CurrencyCode,
+fun CurrencyItem(
+    currency: CurrencyUI,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -29,21 +31,26 @@ fun ConversionRateItem(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .clickable(onClick = onClick)
+            .padding(
+                vertical = 8.dp,
+                horizontal = 16.dp
+            )
     ) {
         Image(
-            painter = painterResource(R.drawable.afghanistan),
+            painter = painterResource(currency.flagIcon),
             contentDescription = "flag",
             modifier = Modifier.size(46.dp)
         )
         Text(
-            text = code.country,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Normal,
+            text = currency.country,
+            style = MaterialTheme.typography.bodyLarge,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
         Text(
-            text = code.name,
+            text = currency.code,
             style = MaterialTheme.typography.labelLarge
         )
     }
@@ -51,10 +58,11 @@ fun ConversionRateItem(
 
 @Composable
 @Preview
-fun ConversionRateItemPreview() {
+fun CurrencyItemPreview() {
     SplittaTheme() {
-        ConversionRateItem(
-            code = CurrencyCode.AFN
+        CurrencyItem(
+            currency = CurrencyUI.forPreview(),
+            onClick = {}
         )
     }
 }
