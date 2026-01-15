@@ -4,12 +4,12 @@ import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.statement.HttpResponse
 
-sealed interface NetworkResult<out T : Any> {
-    data class Success<out T : Any>(val data: T) : NetworkResult<T>
-    data class Error<out T : Any>(val exception: Exception) : NetworkResult<T>
+sealed interface NetworkResult<out T> {
+    data class Success<out T>(val data: T) : NetworkResult<T>
+    data class Error<out T>(val exception: Exception) : NetworkResult<T>
 }
 
-suspend inline fun <reified T : Any> safeExecute(execute: suspend () -> T): NetworkResult<T> {
+suspend inline fun <reified T> safeExecute(execute: suspend () -> T): NetworkResult<T> {
     return try {
         NetworkResult.Success(execute())
     } catch (exception: Exception) {
@@ -29,7 +29,7 @@ suspend inline fun <reified T : Any> safeExecute(execute: suspend () -> T): Netw
     }
 }
 
-suspend inline fun <reified T : Any> HttpResponse.toBody(): T {
+suspend inline fun <reified T> HttpResponse.toBody(): T {
     when (status.value) {
         200 -> return body()
         400 -> throw NetworkException("Check your credentials and try again!")
