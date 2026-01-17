@@ -12,14 +12,19 @@ struct CurrenciesView: View {
     @ObservedObject
     private var viewModel = CurrenciesViewModel()
     
-    init() {
-        
-        
-    }
-    
     var body: some View {
         VStack {
-            
+            ScrollView {
+                LazyVStack {
+                    ForEach(viewModel.currencies, id: \.code) { currency in
+                        CurrencyItem(currency: currency)
+                    }
+                }
+                .padding(16)
+            }
+            if viewModel.isLoading {
+                ProgressView()
+            }
         }
         .navigationTitle("Currencies")
     }

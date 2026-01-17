@@ -3,7 +3,9 @@ import Shared
 
 struct ContentView: View {
     var body: some View {
-        CurrenciesView()
+        NavigationStack {
+            CurrenciesView()
+        }
     }
 }
 

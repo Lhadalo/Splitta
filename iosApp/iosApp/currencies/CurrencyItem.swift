@@ -8,20 +8,23 @@
 import SwiftUI
 
 struct CurrencyItem: View {
+    let currency: CurrencyUI
+    
     var body: some View {
         Button {
             
         } label: {
             HStack {
-                Image("afghanistan")
+                Image(currency.flagName)
                     .resizable()
                     .frame(width: 48, height: 48)
                 
-                Text("Afghanistan")
+                Text(currency.country)
+                    .padding(.horizontal, 8)
                 
                 Spacer()
                 
-                Text("AFN")
+                Text(currency.code)
                     .font(.subheadline)
                     .fontWeight(.medium)
             }
@@ -31,5 +34,12 @@ struct CurrencyItem: View {
 }
 
 #Preview {
-    CurrencyItem()
+    CurrencyItem(
+        currency: CurrencyUI(
+            code: "USD",
+            rate: 1.0,
+            country: "United States",
+            flagName: "afghanistan"
+        )
+    )
 }
