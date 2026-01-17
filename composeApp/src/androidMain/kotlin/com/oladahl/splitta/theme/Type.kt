@@ -16,14 +16,14 @@ val provider = GoogleFont.Provider(
 
 val bodyFontFamily = FontFamily(
     Font(
-        googleFont = GoogleFont("DM Sans"),
+        googleFont = GoogleFont("Source Sans Pro"),
         fontProvider = provider,
     )
 )
 
 val displayFontFamily = FontFamily(
     Font(
-        googleFont = GoogleFont("Cormorant Garamond"),
+        googleFont = GoogleFont("Source Sans Pro"),
         fontProvider = provider,
     )
 )
