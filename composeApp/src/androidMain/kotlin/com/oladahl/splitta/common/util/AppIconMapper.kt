@@ -1,4 +1,4 @@
-package com.oladahl.splitta.util
+package com.oladahl.splitta.common.util
 
 import com.oladahl.splitta.R
 import com.oladahl.splitta.domain.model.AppIcon

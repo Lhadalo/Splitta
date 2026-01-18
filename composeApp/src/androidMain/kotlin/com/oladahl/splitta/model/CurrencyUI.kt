@@ -1,10 +1,9 @@
 package com.oladahl.splitta.model
 
-import androidx.annotation.DrawableRes
 import com.oladahl.splitta.R
 import com.oladahl.splitta.domain.model.Currency
 import com.oladahl.splitta.domain.model.CurrencyCode
-import com.oladahl.splitta.util.mapToDrawableResource
+import com.oladahl.splitta.common.util.mapToDrawableResource
 
 data class CurrencyUI(
     val code: String,
