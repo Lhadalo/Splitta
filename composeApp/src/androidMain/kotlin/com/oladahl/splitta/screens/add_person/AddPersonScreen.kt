@@ -1,27 +1,105 @@
 package com.oladahl.splitta.screens.add_person
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.oladahl.splitta.R
+import com.oladahl.splitta.common.component.LeadingIcon
 import com.oladahl.splitta.common.component.SplittaAppBar
+import com.oladahl.splitta.common.component.SplittaButton
+import com.oladahl.splitta.common.component.SplittaTextField
+import com.oladahl.splitta.common.util.value
+import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun AddPersonRoute() {
-    AddPersonScreen()
+fun AddPersonRoute(viewModel: AddPersonViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    AddPersonScreen(
+        state = state,
+        onAddPerson = {
+            viewModel.handleOnAddPerson()
+        },
+    )
 }
 
 @Composable
-private fun AddPersonScreen() {
-    Scaffold(
-        topBar = { SplittaAppBar("Add person") }
-    ) { innerPadding ->
+private fun AddPersonScreen(
+    state: AddPersonState,
+    onAddPerson: () -> Unit
+) {
+    Scaffold(topBar = { SplittaAppBar("Add member") }) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(Padding.medium)
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Padding.small),
+                modifier = Modifier.weight(1f)
+            ) {
+                SplittaTextField(
+                    state = state.firstName,
+                    label = "First Name",
+                    leadingIcon = LeadingIcon.Icon(R.drawable.person_24px),
+                    errorMessage = state.firstNameError?.value,
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Next
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                SplittaTextField(
+                    state = state.lastName,
+                    label = "Last Name",
+                    leadingIcon = LeadingIcon.Empty,
+                    errorMessage = state.lastNameError?.value,
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Next
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                SplittaTextField(
+                    state = state.balance,
+                    label = "Starting Balance",
+                    leadingIcon = LeadingIcon.Icon(R.drawable.account_balance_wallet_24px),
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Done,
+                        keyboardType = KeyboardType.Number
+                    ),
+                    supportingText = "Optional",
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
+            SplittaButton(
+                title = "Add",
+                onClick = onAddPerson,
+                trailingIcon = {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.person_add_24px),
+                        contentDescription = "Add"
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 
@@ -29,6 +107,9 @@ private fun AddPersonScreen() {
 @Preview
 fun AddPersonScreenPreview() {
     SplittaTheme() {
-        AddPersonScreen()
+        AddPersonScreen(
+            state = AddPersonState(),
+            onAddPerson = {},
+        )
     }
 }

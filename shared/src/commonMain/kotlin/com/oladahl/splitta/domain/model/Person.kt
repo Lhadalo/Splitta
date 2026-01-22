@@ -1,11 +1,14 @@
 package com.oladahl.splitta.domain.model
 
 data class Person(
-    val id: Long,
+    val id: Long = 0L,
     val firstName: String,
     val lastName: String,
     val balance: Double
 ) {
+    val fullName: String
+        get() = "$firstName $lastName"
+
     companion object {
         fun forPreviews(): List<Person> = listOf(
             Person(id = 1, firstName = "Karl-Johan", lastName = "Klang", balance = 0.0),

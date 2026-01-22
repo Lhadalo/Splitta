@@ -1,0 +1,39 @@
+package com.oladahl.splitta.screens.overview
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.oladahl.splitta.domain.model.Person
+import com.oladahl.splitta.domain.repository.PersonsRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
+
+data class OverviewState(
+    val persons: List<Person> = emptyList()
+)
+
+class OverviewViewModel(
+    private val personsRepository: PersonsRepository
+) : ViewModel() {
+    private val _state = MutableStateFlow(OverviewState())
+    val state = _state
+        .onStart {
+            updatePersons()
+        }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000L),
+            OverviewState()
+        )
+
+    private fun updatePersons() {
+        personsRepository.getAllPersonsAsFlow()
+            .onEach { persons ->
+                _state.emit(_state.value.copy(persons = persons))
+            }
+            .launchIn(viewModelScope)
+    }
+}

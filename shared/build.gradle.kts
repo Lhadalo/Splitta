@@ -1,3 +1,4 @@
+import org.gradle.declarative.dsl.schema.FqName.Empty.packageName
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
@@ -5,7 +6,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.kotlinxSerialization)
-    alias(libs.plugins.skie)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -24,8 +25,11 @@ kotlin {
             isStatic = true
         }
     }
-    
+
     sourceSets {
+        all {
+            languageSettings.optIn("kotlin.time.ExperimentalTime")
+        }
         androidMain.dependencies {
             // Koin
             implementation(libs.koin.android)
@@ -33,6 +37,9 @@ kotlin {
 
             // Ktor
             implementation(libs.ktor.client.android)
+
+            // Sql Delight
+            implementation(libs.sqldelight.driver.android)
         }
         commonMain.dependencies {
             // Koin
@@ -46,6 +53,9 @@ kotlin {
         iosMain.dependencies {
             // Ktor
             implementation(libs.ktor.client.darwin)
+
+            // Sql Delight
+            implementation(libs.sqldelight.driver.native)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -64,4 +74,12 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
     }
     buildToolsVersion= "35.0.0"
+}
+
+sqldelight {
+    databases {
+        create("PersonDatabase") {
+            packageName.set("com.oladahl.splitta.data.local.db")
+        }
+    }
 }

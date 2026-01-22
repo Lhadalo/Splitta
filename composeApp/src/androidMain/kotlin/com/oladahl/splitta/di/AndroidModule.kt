@@ -1,9 +1,15 @@
 package com.oladahl.splitta.di
 
+import com.oladahl.splitta.screens.add_person.AddPersonViewModel
 import com.oladahl.splitta.screens.conversion.CurrenciesViewModel
+import com.oladahl.splitta.screens.overview.OverviewViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-val androidModule = module {
+fun androidModules() = listOf(viewModelModule)
+
+val viewModelModule = module {
     viewModelOf(::CurrenciesViewModel)
+    viewModelOf(::AddPersonViewModel)
+    viewModelOf(::OverviewViewModel)
 }

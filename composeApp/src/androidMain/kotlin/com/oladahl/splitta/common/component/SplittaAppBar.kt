@@ -1,14 +1,14 @@
 package com.oladahl.splitta.common.component
 
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -23,11 +23,10 @@ fun SplittaAppBar(
     hasNavigation: Boolean = true,
     onNavigationClick: (() -> Unit)? = null
 ) {
-    CenterAlignedTopAppBar(
+    MediumTopAppBar(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold
             )
         },
@@ -48,9 +47,9 @@ fun SplittaAppBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            containerColor = Color.Transparent,
+//            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+//            navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
         )
     )
 }

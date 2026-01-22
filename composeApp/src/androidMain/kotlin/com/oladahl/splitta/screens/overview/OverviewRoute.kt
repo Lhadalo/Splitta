@@ -1,27 +1,37 @@
 package com.oladahl.splitta.screens.overview
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.R
 import com.oladahl.splitta.common.component.SplittaAppBar
 import com.oladahl.splitta.common.extension.itemsWithDivider
-import com.oladahl.splitta.domain.model.Person
 import com.oladahl.splitta.screens.overview.component.PersonOverviewItem
 import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun OverviewRoute(navigateToAddPerson: () -> Unit) {
+    val viewModel = koinViewModel<OverviewViewModel>()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
     OverviewScreen(
+        state = state,
         onFabClick = {
             navigateToAddPerson()
         }
@@ -30,11 +40,11 @@ fun OverviewRoute(navigateToAddPerson: () -> Unit) {
 
 @Composable
 private fun OverviewScreen(
+    state: OverviewState,
     onFabClick: () -> Unit
 ) {
     Scaffold(
         topBar = { SplittaAppBar(title = "Overview", hasNavigation = false) },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onFabClick,
@@ -47,21 +57,27 @@ private fun OverviewScreen(
             }
         }
     ) { innerPadding ->
-        LazyColumn(
-            contentPadding = PaddingValues(
-                top = innerPadding.calculateTopPadding() + Padding.large,
-                bottom = innerPadding.calculateBottomPadding()
-            )
-        ) {
-            itemsWithDivider(
-                items = Person.forPreviews(),
-                key = { it.id }
-            ) { person ->
-                PersonOverviewItem(
-                    name = person.firstName,
-                    balance = person.balance,
-                    onClick = {}
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            LazyColumn(
+                contentPadding = PaddingValues(
+                    top = innerPadding.calculateTopPadding() + Padding.large,
+                    bottom = innerPadding.calculateBottomPadding()
                 )
+            ) {
+                itemsWithDivider(
+                    items = state.persons,
+                    key = { it.id }
+                ) { person ->
+                    PersonOverviewItem(
+                        name = person.fullName,
+                        balance = person.balance,
+                        onClick = {}
+                    )
+                }
+            }
+
+            if (state.persons.isEmpty()) {
+                Text(text = "No persons, please add a new member.")
             }
         }
     }
@@ -72,6 +88,7 @@ private fun OverviewScreen(
 fun OverviewScreenPreview() {
     SplittaTheme() {
         OverviewScreen(
+            state = OverviewState(),
             onFabClick = {}
         )
     }

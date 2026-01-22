@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val lightScheme = lightColorScheme(
-    primary = primaryLight,
+    primary = primaryContainerLight,
     onPrimary = onPrimaryLight,
     primaryContainer = primaryContainerLight,
     onPrimaryContainer = onPrimaryContainerLightVariant,
@@ -34,8 +34,8 @@ private val lightScheme = lightColorScheme(
     onError = onErrorLight,
     errorContainer = errorContainerLight,
     onErrorContainer = onErrorContainerLight,
-    background = backgroundLight,
-    onBackground = onBackgroundLight,
+    background = surfaceContainerLowLight,
+    onBackground = onSurfaceLight,
     surface = surfaceLight,
     onSurface = onSurfaceLight,
     surfaceVariant = surfaceVariantLight,
@@ -264,6 +264,7 @@ fun SplittaTheme(
     dynamicColor: Boolean = false,
     content: @Composable() () -> Unit
 ) {
+    /*
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -271,6 +272,7 @@ fun SplittaTheme(
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
         }
     }
+     */
 
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
@@ -285,6 +287,7 @@ fun SplittaTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = AppTypography,
+        shapes = Shape,
         content = content
     )
 }
