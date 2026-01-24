@@ -26,14 +26,13 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun OverviewRoute(navigateToAddPerson: () -> Unit) {
-    val viewModel = koinViewModel<OverviewViewModel>()
+fun OverviewRoute(viewModel: OverviewViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     OverviewScreen(
         state = state,
         onFabClick = {
-            navigateToAddPerson()
+            viewModel.handleOnFabClick()
         }
     )
 }
@@ -59,6 +58,7 @@ private fun OverviewScreen(
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             LazyColumn(
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     top = innerPadding.calculateTopPadding() + Padding.large,
                     bottom = innerPadding.calculateBottomPadding()

@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.oladahl.splitta.domain.model.Person
 import com.oladahl.splitta.domain.repository.PersonsRepository
+import com.oladahl.splitta.navigation.Route
+import com.oladahl.splitta.navigation.navigator.Navigator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.launchIn
@@ -16,7 +18,8 @@ data class OverviewState(
 )
 
 class OverviewViewModel(
-    private val personsRepository: PersonsRepository
+    private val personsRepository: PersonsRepository,
+    private val navigator: Navigator<Route>
 ) : ViewModel() {
     private val _state = MutableStateFlow(OverviewState())
     val state = _state
@@ -28,6 +31,10 @@ class OverviewViewModel(
             SharingStarted.WhileSubscribed(5000L),
             OverviewState()
         )
+
+    fun handleOnFabClick() {
+        navigator.navigateTo(Route.AddPerson)
+    }
 
     private fun updatePersons() {
         personsRepository.getAllPersonsAsFlow()

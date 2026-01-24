@@ -1,5 +1,6 @@
 package com.oladahl.splitta.screens.add_person
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -21,6 +23,7 @@ import com.oladahl.splitta.common.component.LeadingIcon
 import com.oladahl.splitta.common.component.SplittaAppBar
 import com.oladahl.splitta.common.component.SplittaButton
 import com.oladahl.splitta.common.component.SplittaTextField
+import com.oladahl.splitta.common.util.SingleEventEffect
 import com.oladahl.splitta.common.util.value
 import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.SplittaTheme
@@ -30,6 +33,15 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun AddPersonRoute(viewModel: AddPersonViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    val context = LocalContext.current
+    SingleEventEffect(viewModel.event) { event ->
+        when (event) {
+            AddPersonEvent.OnPersonAdded -> {
+                Toast.makeText(context, "On person added", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     AddPersonScreen(
         state = state,

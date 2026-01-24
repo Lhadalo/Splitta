@@ -10,17 +10,27 @@ import com.oladahl.splitta.common.util.UiText
 import com.oladahl.splitta.domain.model.Person
 import com.oladahl.splitta.domain.use_case.AddPersonUseCase
 import com.oladahl.splitta.domain.util.PersonAlreadyExistsException
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import org.koin.core.KoinApplication.Companion.init
+
+sealed interface AddPersonEvent {
+    data object OnPersonAdded : AddPersonEvent
+}
 
 class AddPersonViewModel(
     private val addPersonUseCase: AddPersonUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(AddPersonState())
     val state = _state.asStateFlow()
+
+    private val _event = Channel<AddPersonEvent>()
+    val event = _event.receiveAsFlow()
 
     init {
         observeTextInputs()
@@ -29,6 +39,7 @@ class AddPersonViewModel(
     fun handleOnAddPerson() {
         val firstName = state.value.firstName.textAsString()
         val lastName = state.value.lastName.textAsString()
+        val balance = state.value.balance.textAsString().toDoubleOrNull()
 
         val firstNameError =
             if (firstName.isBlank()) UiText.Resource(R.string.error_first_name_empty) else null
@@ -44,15 +55,15 @@ class AddPersonViewModel(
             return
         }
 
-        performAddPerson(firstName, lastName)
+        performAddPerson(firstName, lastName, balance)
     }
 
-    private fun performAddPerson(firstName: String, lastName: String) {
+    private fun performAddPerson(firstName: String, lastName: String, balance: Double?) {
         try {
             val person = Person(
                 firstName = firstName,
                 lastName = lastName,
-                balance = 0.0
+                balance = balance ?: 0.0
             )
 
             addPersonUseCase.execute(person)
