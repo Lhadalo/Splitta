@@ -10,6 +10,8 @@ import com.oladahl.splitta.common.util.UiText
 import com.oladahl.splitta.domain.model.Person
 import com.oladahl.splitta.domain.use_case.AddPersonUseCase
 import com.oladahl.splitta.domain.util.PersonAlreadyExistsException
+import com.oladahl.splitta.navigation.Route
+import com.oladahl.splitta.navigation.navigator.Navigator
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +19,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.koin.core.KoinApplication.Companion.init
 
 sealed interface AddPersonEvent {
     data object OnPersonAdded : AddPersonEvent
@@ -25,6 +26,7 @@ sealed interface AddPersonEvent {
 
 class AddPersonViewModel(
     private val addPersonUseCase: AddPersonUseCase,
+    private val navigator: Navigator<Route>
 ) : ViewModel() {
     private val _state = MutableStateFlow(AddPersonState())
     val state = _state.asStateFlow()
@@ -67,6 +69,7 @@ class AddPersonViewModel(
             )
 
             addPersonUseCase.execute(person)
+            navigator.navigateBack()
         } catch (e: PersonAlreadyExistsException) {
             Log.d("ViewModel", "Person already exists")
         } catch (e: Exception) {

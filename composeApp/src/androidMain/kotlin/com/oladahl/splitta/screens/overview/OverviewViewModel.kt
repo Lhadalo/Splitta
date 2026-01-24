@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 data class OverviewState(
+    val profile: Person? = null,
     val persons: List<Person> = emptyList()
 )
 
@@ -21,7 +22,15 @@ class OverviewViewModel(
     private val personsRepository: PersonsRepository,
     private val navigator: Navigator<Route>
 ) : ViewModel() {
-    private val _state = MutableStateFlow(OverviewState())
+    private val _state = MutableStateFlow(
+        OverviewState(
+            profile = Person(
+                firstName = "Ola",
+                lastName = "Dahl",
+                balance = 0.0
+            )
+        )
+    )
     val state = _state
         .onStart {
             updatePersons()

@@ -3,6 +3,7 @@ package com.oladahl.splitta.screens.overview
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FloatingActionButton
@@ -20,6 +21,7 @@ import com.oladahl.splitta.R
 import com.oladahl.splitta.common.component.SplittaAppBar
 import com.oladahl.splitta.common.extension.itemsWithDivider
 import com.oladahl.splitta.screens.overview.component.PersonOverviewItem
+import com.oladahl.splitta.screens.overview.component.ProfileItem
 import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -60,10 +62,21 @@ private fun OverviewScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    top = innerPadding.calculateTopPadding() + Padding.large,
+                    top = innerPadding.calculateTopPadding(),
                     bottom = innerPadding.calculateBottomPadding()
                 )
             ) {
+                if (state.profile != null) {
+                    item {
+                        ProfileItem(
+                            name = state.profile.fullName,
+                            balance = state.profile.balance,
+                            onClick = {},
+                            modifier = Modifier.padding(Padding.medium)
+                        )
+                    }
+                }
+
                 itemsWithDivider(
                     items = state.persons,
                     key = { it.id }

@@ -50,7 +50,6 @@ class PersonCacheImpl(
         }
     }
 
-
     override fun getAllPersons(): List<Person> {
         val persons = dbQueries.getAllPersons().executeAsList()
         return persons.map {
