@@ -51,7 +51,7 @@ fun ProfileItem(
             )
             Column {
                 Text(
-                    text = "$name (You)",
+                    text = name,
                     style = MaterialTheme.typography.titleLarge
                 )
                 Text(

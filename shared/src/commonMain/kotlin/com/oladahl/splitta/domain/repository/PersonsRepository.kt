@@ -12,7 +12,7 @@ interface PersonsRepository {
 
     fun getPerson(id: Long): Person?
 
-    fun deletePerson(id: Long)
+    fun deletePerson(person: Person)
 
     fun clear()
 }

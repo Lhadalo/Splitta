@@ -25,8 +25,8 @@ class PersonsRepositoryImpl(
         return null
     }
 
-    override fun deletePerson(id: Long) {
-        // No implementation yet
+    override fun deletePerson(person: Person) {
+        personCache.deletePerson(person.id)
     }
 
     override fun clear() {

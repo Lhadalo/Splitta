@@ -8,4 +8,5 @@ interface PersonCache {
     fun getAllPersonsFlow(): Flow<List<Person>>
     fun getAllPersons(): List<Person>
     fun deleteAllPersons()
+    fun deletePerson(id: Long)
 }

@@ -65,4 +65,8 @@ class PersonCacheImpl(
     override fun deleteAllPersons() {
         dbQueries.deleteAllPersons()
     }
+
+    override fun deletePerson(id: Long) {
+        dbQueries.deletePerson(id)
+    }
 }

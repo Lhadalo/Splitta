@@ -1,35 +1,30 @@
 package com.oladahl.splitta.screens.overview
 
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.oladahl.splitta.domain.model.Person
 import com.oladahl.splitta.domain.repository.PersonsRepository
 import com.oladahl.splitta.navigation.Route
 import com.oladahl.splitta.navigation.navigator.Navigator
+import com.oladahl.splitta.util.AppLogger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-
-data class OverviewState(
-    val profile: Person? = null,
-    val persons: List<Person> = emptyList()
-)
+import kotlinx.coroutines.launch
 
 class OverviewViewModel(
     private val personsRepository: PersonsRepository,
     private val navigator: Navigator<Route>
 ) : ViewModel() {
+    private var editPerson: Person? = null
+
     private val _state = MutableStateFlow(
-        OverviewState(
-            profile = Person(
-                firstName = "Ola",
-                lastName = "Dahl",
-                balance = 0.0
-            )
-        )
+        OverviewState(profile = Person.forPreview())
     )
     val state = _state
         .onStart {
@@ -41,8 +36,64 @@ class OverviewViewModel(
             OverviewState()
         )
 
-    fun handleOnFabClick() {
-        navigator.navigateTo(Route.AddPerson)
+    fun handleAction(action: OverviewScreenAction) {
+        when (action) {
+            OverviewScreenAction.OnFabClick -> {
+                navigator.navigateTo(Route.AddPerson)
+            }
+
+            is OverviewScreenAction.OnPersonClick -> {
+                AppLogger.testHej("Person clicked: ${action.person}")
+            }
+
+            is OverviewScreenAction.OnPersonLongClick -> {
+                editPerson = action.person
+                _state.value = _state.value.copy(
+                    isPresentingEditPerson = true
+                )
+            }
+
+            OverviewScreenAction.OnDismissRequest -> {
+                _state.value = _state.value.copy(
+                    isPresentingEditPerson = false
+                )
+            }
+
+            is OverviewScreenAction.OnPersonDelete -> {
+                val personToDelete = editPerson ?: return
+                //personsRepository.deletePerson(personToDelete)
+                _state.value = _state.value.copy(
+                    isPresentingEditPerson = false,
+                    isPresentingPersonDeleted = true
+                )
+
+                viewModelScope.launch {
+                    val result = state.value.snackbarHostState.showSnackbar(
+                        message = "${personToDelete.fullName} deleted.",
+                        actionLabel = "Undo",
+                        duration = SnackbarDuration.Long
+                    )
+                    when (result) {
+                        SnackbarResult.ActionPerformed -> {
+                            // Restore person from to database
+                            AppLogger.testHej("Action Performed")
+                        }
+
+                        SnackbarResult.Dismissed -> {
+                            /* Handle snackbar dismissed */
+                            AppLogger.testHej("Dismissed")
+                        }
+                    }
+
+                    // Clear state
+                    editPerson = null
+                }
+            }
+
+            is OverviewScreenAction.OnPersonEdit -> {
+
+            }
+        }
     }
 
     private fun updatePersons() {

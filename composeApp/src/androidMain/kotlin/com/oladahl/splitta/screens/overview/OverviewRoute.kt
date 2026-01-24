@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +21,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.R
 import com.oladahl.splitta.common.component.SplittaAppBar
 import com.oladahl.splitta.common.extension.itemsWithDivider
+import com.oladahl.splitta.domain.model.Person
+import com.oladahl.splitta.screens.overview.component.PersonOptionsDialog
 import com.oladahl.splitta.screens.overview.component.PersonOverviewItem
 import com.oladahl.splitta.screens.overview.component.ProfileItem
 import com.oladahl.splitta.theme.Padding
@@ -31,24 +34,33 @@ import org.koin.androidx.compose.koinViewModel
 fun OverviewRoute(viewModel: OverviewViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    if (state.isPresentingEditPerson) {
+        PersonOptionsDialog(
+            onDismiss = { viewModel.handleAction(OverviewScreenAction.OnDismissRequest) },
+            onEditClick = { viewModel.handleAction(OverviewScreenAction.OnPersonEdit) },
+            onDeleteClick = { viewModel.handleAction(OverviewScreenAction.OnPersonDelete) }
+        )
+    }
+
     OverviewScreen(
         state = state,
-        onFabClick = {
-            viewModel.handleOnFabClick()
-        }
+        onAction = viewModel::handleAction
     )
 }
 
 @Composable
 private fun OverviewScreen(
     state: OverviewState,
-    onFabClick: () -> Unit
+    onAction: (OverviewScreenAction) -> Unit
 ) {
     Scaffold(
         topBar = { SplittaAppBar(title = "Overview", hasNavigation = false) },
+        snackbarHost = {
+            SnackbarHost(hostState = state.snackbarHostState)
+        },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onFabClick,
+                onClick = { onAction(OverviewScreenAction.OnFabClick) },
                 shape = CircleShape
             ) {
                 Icon(
@@ -84,7 +96,12 @@ private fun OverviewScreen(
                     PersonOverviewItem(
                         name = person.fullName,
                         balance = person.balance,
-                        onClick = {}
+                        onClick = {
+                            onAction(OverviewScreenAction.OnPersonClick(person))
+                        },
+                        onLongClick = {
+                            onAction(OverviewScreenAction.OnPersonLongClick(person))
+                        }
                     )
                 }
             }
@@ -101,8 +118,11 @@ private fun OverviewScreen(
 fun OverviewScreenPreview() {
     SplittaTheme() {
         OverviewScreen(
-            state = OverviewState(),
-            onFabClick = {}
+            state = OverviewState(
+                profile = Person.forPreview(),
+                persons = Person.forPreviews()
+            ),
+            onAction = {}
         )
     }
 }

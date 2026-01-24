@@ -10,6 +10,12 @@ data class Person(
         get() = "$firstName $lastName"
 
     companion object {
+        fun forPreview() = Person(
+            firstName = "Molgan",
+            lastName = "Johansson",
+            balance = 123.0
+        )
+
         fun forPreviews(): List<Person> = listOf(
             Person(id = 1, firstName = "Karl-Johan", lastName = "Klang", balance = 0.0),
             Person(id = 2, firstName =  "Måns", lastName = "Lindén", balance = 0.0),
