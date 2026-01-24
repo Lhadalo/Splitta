@@ -1,14 +1,17 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.oladahl.splitta.common.component
 
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -16,11 +19,11 @@ import com.oladahl.splitta.R
 import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SplittaAppBar(
     title: String,
     hasNavigation: Boolean = true,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
     onNavigationClick: (() -> Unit)? = null
 ) {
     MediumTopAppBar(
@@ -46,8 +49,9 @@ fun SplittaAppBar(
                 }
             }
         },
+        scrollBehavior = scrollBehavior,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
+            containerColor = MaterialTheme.colorScheme.background,
 //            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
 //            navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
         )

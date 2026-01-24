@@ -24,16 +24,18 @@ class OverviewViewModel(
     private var editPerson: Person? = null
 
     private val _state = MutableStateFlow(
-        OverviewState(profile = Person.forPreview())
+        OverviewState(
+            profile = Person.forPreview()
+        )
     )
     val state = _state
         .onStart {
-            updatePersons()
+            observePersons()
         }
         .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000L),
-            OverviewState()
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = OverviewState()
         )
 
     fun handleAction(action: OverviewScreenAction) {
@@ -96,7 +98,7 @@ class OverviewViewModel(
         }
     }
 
-    private fun updatePersons() {
+    private fun observePersons() {
         personsRepository.getAllPersonsAsFlow()
             .onEach { persons ->
                 _state.emit(_state.value.copy(persons = persons))
