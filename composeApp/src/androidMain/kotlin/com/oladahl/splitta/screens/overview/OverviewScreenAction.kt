@@ -1,6 +1,7 @@
 package com.oladahl.splitta.screens.overview
 
 import com.oladahl.splitta.domain.model.Person
+import com.oladahl.splitta.screens.overview.component.AddOption
 
 sealed interface OverviewScreenAction {
     data object OnFabClick : OverviewScreenAction
@@ -9,4 +10,5 @@ sealed interface OverviewScreenAction {
     data object OnDismissRequest : OverviewScreenAction
     data object OnPersonEdit : OverviewScreenAction
     data object OnPersonDelete : OverviewScreenAction
+    data class OnAddOptionClick(val option: AddOption) : OverviewScreenAction
 }

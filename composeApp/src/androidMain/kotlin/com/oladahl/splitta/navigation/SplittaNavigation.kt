@@ -9,6 +9,7 @@ import com.oladahl.splitta.navigation.navigator.NavigatorViewModel
 import com.oladahl.splitta.screens.add_person.AddPersonRoute
 import com.oladahl.splitta.screens.overview.OverviewRoute
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 
 @Composable
@@ -26,7 +27,10 @@ fun SplittaNavigation() {
                 OverviewRoute()
             }
             entry<Route.AddPerson> {
-                AddPersonRoute()
+                AddPersonRoute(viewModel = koinViewModel { parametersOf(null) })
+            }
+            entry<Route.EditPerson> {
+                AddPersonRoute(viewModel = koinViewModel { parametersOf(it.personId) })
             }
         }
     )

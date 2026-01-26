@@ -12,6 +12,10 @@ class PersonsRepositoryImpl(
         personCache.addPerson(person)
     }
 
+    override fun updatePerson(person: Person) {
+        personCache.updatePerson(person)
+    }
+
     override fun getAllPersonsAsFlow(): Flow<List<Person>> {
         return personCache.getAllPersonsFlow()
     }
@@ -20,9 +24,8 @@ class PersonsRepositoryImpl(
         return personCache.getAllPersons()
     }
 
-    override fun getPerson(id: Long): Person? {
-        // No implementation yet
-        return null
+    override fun getPerson(id: String): Person? {
+        return personCache.getPerson(id)
     }
 
     override fun deletePerson(person: Person) {

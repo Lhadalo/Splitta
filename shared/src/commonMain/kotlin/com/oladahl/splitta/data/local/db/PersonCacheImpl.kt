@@ -3,6 +3,7 @@ package com.oladahl.splitta.data.local.db
 import app.cash.sqldelight.Query
 import com.oladahl.splitta.domain.cache.PersonCache
 import com.oladahl.splitta.domain.model.Person
+import com.oladahl.splitta.domain.util.IdGenerator
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -15,10 +16,26 @@ class PersonCacheImpl(
     private val dbQueries = database.personDatabaseQueries
 
     override fun addPerson(person: Person) {
-        dbQueries.inserOrReplacePerson(
+        dbQueries.insertPerson(
+            id = IdGenerator.newId(),
             firstName = person.firstName,
             lastName = person.lastName,
             balance = person.balance
+        )
+
+//        dbQueries.inserOrReplacePerson(
+//            firstName = person.firstName,
+//            lastName = person.lastName,
+//            balance = person.balance
+//        )
+    }
+
+    override fun updatePerson(person: Person) {
+        dbQueries.updatePerson(
+            firstName = person.firstName,
+            lastName = person.lastName,
+            balance = person.balance,
+            id = person.id
         )
     }
 
@@ -62,11 +79,22 @@ class PersonCacheImpl(
         }
     }
 
+    override fun getPerson(id: String): Person? {
+        val personTable = dbQueries.getPerson(id).executeAsOneOrNull() ?: return null
+
+        return Person(
+            id = personTable.id,
+            firstName = personTable.firstName,
+            lastName = personTable.lastName,
+            balance = personTable.balance
+        )
+    }
+
     override fun deleteAllPersons() {
         dbQueries.deleteAllPersons()
     }
 
-    override fun deletePerson(id: Long) {
+    override fun deletePerson(id: String) {
         dbQueries.deletePerson(id)
     }
 }

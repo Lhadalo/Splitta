@@ -29,10 +29,9 @@ import com.oladahl.splitta.common.util.value
 import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun AddPersonRoute(viewModel: AddPersonViewModel = koinViewModel()) {
+fun AddPersonRoute(viewModel: AddPersonViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
@@ -47,7 +46,7 @@ fun AddPersonRoute(viewModel: AddPersonViewModel = koinViewModel()) {
     AddPersonScreen(
         state = state,
         onAddPerson = {
-            viewModel.handleOnAddPerson()
+            viewModel.handleOnAddOrUpdatePerson()
         },
     )
 }
@@ -103,11 +102,14 @@ private fun AddPersonScreen(
             }
 
             SplittaButton(
-                title = "Add",
+                title = if (state.isEdit) "Save" else "Add",
                 onClick = onAddPerson,
                 trailingIcon = {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.person_add_24px),
+                        imageVector = ImageVector.vectorResource(
+                            if (state.isEdit) R.drawable.save_24px
+                            else R.drawable.person_add_24px
+                        ),
                         contentDescription = "Add"
                     )
                 },

@@ -1,16 +1,27 @@
 CREATE TABLE PersonTable(
-    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL PRIMARY KEY,
     firstName TEXT NOT NULL,
     lastName TEXT NOT NULL,
     balance REAL NOT NULL
 );
 
-inserOrReplacePerson:
-INSERT OR REPLACE INTO PersonTable(firstName, lastName, balance)
-VALUES (?, ?, ?);
+insertPerson:
+INSERT INTO PersonTable(id, firstName, lastName, balance)
+VALUES (?,?,?,?);
+
+updatePerson:
+UPDATE PersonTable
+SET
+firstName = ?,
+lastName = ?,
+balance = ?
+WHERE id = ?;
 
 getAllPersons:
 SELECT * FROM PersonTable;
+
+getPerson:
+SELECT * FROM PersonTable WHERE id=?;
 
 deleteAllPersons:
 DELETE FROM PersonTable;

@@ -1,5 +1,6 @@
 package com.oladahl.splitta.screens.overview
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,12 +20,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.R
 import com.oladahl.splitta.common.component.SplittaAppBar
 import com.oladahl.splitta.common.extension.itemsWithDivider
 import com.oladahl.splitta.domain.model.Person
+import com.oladahl.splitta.screens.overview.component.AddOptionBottomSheet
 import com.oladahl.splitta.screens.overview.component.PersonOptionsDialog
 import com.oladahl.splitta.screens.overview.component.PersonOverviewItem
 import com.oladahl.splitta.screens.overview.component.ProfileItem
@@ -33,6 +36,7 @@ import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.androidx.compose.koinViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OverviewRoute(viewModel: OverviewViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -44,6 +48,17 @@ fun OverviewRoute(viewModel: OverviewViewModel = koinViewModel()) {
             onDeleteClick = { viewModel.handleAction(OverviewScreenAction.OnPersonDelete) }
         )
     }
+
+    val context = LocalContext.current
+    AddOptionBottomSheet(
+        isPresented = state.isPresentingAddOptions,
+        onOptionClick = {
+            viewModel.handleAction(OverviewScreenAction.OnAddOptionClick(it))
+        },
+        onDismissRequest = {
+            viewModel.handleAction(OverviewScreenAction.OnDismissRequest)
+        }
+    )
 
     OverviewScreen(
         state = state,
@@ -84,7 +99,7 @@ private fun OverviewScreen(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             LazyColumn(
                 contentPadding = PaddingValues(
-                    top = innerPadding.calculateTopPadding(),
+                    top = innerPadding.calculateTopPadding() + Padding.medium,
                     bottom = innerPadding.calculateBottomPadding()
                 ),
                 modifier = Modifier
@@ -97,7 +112,9 @@ private fun OverviewScreen(
                             name = state.profile.fullName,
                             balance = state.profile.balance,
                             onClick = {},
-                            modifier = Modifier.padding(Padding.medium)
+                            modifier = Modifier
+                                .padding(horizontal = Padding.medium)
+                                .padding(bottom = Padding.medium)
                         )
                     }
                 }

@@ -7,6 +7,7 @@ import com.oladahl.splitta.navigation.navigator.NavigatorViewModel
 import com.oladahl.splitta.screens.add_person.AddPersonViewModel
 import com.oladahl.splitta.screens.conversion.CurrenciesViewModel
 import com.oladahl.splitta.screens.overview.OverviewViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -21,4 +22,14 @@ val viewModelModule = module {
     viewModelOf(::CurrenciesViewModel)
     viewModelOf(::AddPersonViewModel)
     viewModelOf(::OverviewViewModel)
+
+    viewModel { (personId: String?) ->
+        AddPersonViewModel(
+            get(),
+            get(),
+            get(),
+            get(),
+            personId
+        )
+    }
 }

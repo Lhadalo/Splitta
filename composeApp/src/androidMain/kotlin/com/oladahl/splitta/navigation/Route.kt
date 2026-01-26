@@ -11,4 +11,7 @@ sealed interface Route : NavKey {
 
     @Serializable
     object AddPerson : Route
+
+    @Serializable
+    class EditPerson(val personId: String) : Route
 }

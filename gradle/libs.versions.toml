@@ -20,6 +20,7 @@ material3 = "1.4.0-alpha14"
 nav3Core = "1.0.0"
 lifecycleViewmodelNav3 = "2.10.0"
 sqldelight = "2.2.1"
+ulid="1.0.0"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -58,6 +59,9 @@ ktor-client-android = { module = "io.ktor:ktor-client-android", version.ref = "k
 # Sql Delight
 sqldelight-driver-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
 sqldelight-driver-native = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" }
+
+# ULID
+ulid-kotlin = { module= "com.aallam.ulid:ulid-kotlin", version.ref = "ulid" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

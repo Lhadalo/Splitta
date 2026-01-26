@@ -10,5 +10,6 @@ data class OverviewState(
     val persons: List<Person> = emptyList(),
     val isPresentingEditPerson: Boolean = false,
     val isPresentingPersonDeleted: Boolean = false,
+    val isPresentingAddOptions: Boolean = false,
     val snackbarHostState: SnackbarHostState = SnackbarHostState()
 )
