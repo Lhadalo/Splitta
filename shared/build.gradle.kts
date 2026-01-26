@@ -52,6 +52,10 @@ kotlin {
 
             // ULID
             implementation(libs.ulid.kotlin)
+
+            // Multiplatform Settings
+            implementation(libs.multiplatform.settings.noarg)
+            implementation(libs.multiplatform.settings.coroutines)
         }
         iosMain.dependencies {
             // Ktor

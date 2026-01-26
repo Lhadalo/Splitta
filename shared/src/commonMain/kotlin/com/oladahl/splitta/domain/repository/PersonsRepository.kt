@@ -10,11 +10,12 @@ interface PersonsRepository {
 
     fun getAllPersonsAsFlow(): Flow<List<Person>>
 
-    fun getAllPersons(): List<Person>
-
     fun getPerson(id: String): Person?
 
     fun deletePerson(person: Person)
 
     fun clear()
+
+    fun saveCurrentPersonId(personId: String)
+    fun getCurrentPersonId(): String
 }

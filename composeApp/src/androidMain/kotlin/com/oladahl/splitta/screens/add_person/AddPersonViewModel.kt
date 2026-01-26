@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 sealed interface AddPersonEvent {
     data object OnPersonAdded : AddPersonEvent
@@ -41,7 +42,8 @@ class AddPersonViewModel(
             firstName = TextFieldState(person?.firstName ?: ""),
             lastName = TextFieldState(person?.lastName ?: ""),
             balance = TextFieldState(person?.balance?.toString() ?: ""),
-            isEdit = person != null
+            isEdit = person != null,
+            isCurrentUser = person?.isCurrentUser ?: false
         )
     )
     val state = _state.asStateFlow()
@@ -79,13 +81,25 @@ class AddPersonViewModel(
         }
     }
 
-    fun performUpdatePerson(id: String, firstName: String, lastName: String, balance: Double?) {
+    fun handleOnCheckedChange(isChecked: Boolean) {
+        _state.update {
+            it.copy(isCurrentUser = isChecked)
+        }
+    }
+
+    private fun performUpdatePerson(
+        id: String,
+        firstName: String,
+        lastName: String,
+        balance: Double?
+    ) {
         try {
             val updatedPerson = Person(
                 id = id,
                 firstName = firstName,
                 lastName = lastName,
-                balance = balance ?: 0.0
+                balance = balance ?: 0.0,
+                isCurrentUser = state.value.isCurrentUser
             )
             updatePersonUseCase.execute(updatedPerson)
             navigator.navigateBack()
@@ -95,19 +109,22 @@ class AddPersonViewModel(
     }
 
     private fun performAddPerson(firstName: String, lastName: String, balance: Double?) {
-        try {
-            val person = Person(
-                firstName = firstName,
-                lastName = lastName,
-                balance = balance ?: 0.0
-            )
+        viewModelScope.launch {
+            try {
+                val person = Person(
+                    firstName = firstName,
+                    lastName = lastName,
+                    balance = balance ?: 0.0,
+                    isCurrentUser = state.value.isCurrentUser
+                )
 
-            addPersonUseCase.execute(person)
-            navigator.navigateBack()
-        } catch (e: PersonAlreadyExistsException) {
-            Log.d("ViewModel", "Person already exists")
-        } catch (e: Exception) {
-            Log.d("ViewModel", "Something went wrong")
+                addPersonUseCase.execute(person)
+                navigator.navigateBack()
+            } catch (e: PersonAlreadyExistsException) {
+                Log.d("ViewModel", "Person already exists")
+            } catch (e: Exception) {
+                Log.d("ViewModel", "Something went wrong")
+            }
         }
     }
 

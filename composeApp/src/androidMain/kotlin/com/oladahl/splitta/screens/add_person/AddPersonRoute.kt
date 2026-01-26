@@ -2,22 +2,29 @@ package com.oladahl.splitta.screens.add_person
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.R
 import com.oladahl.splitta.common.component.LeadingIcon
@@ -45,9 +52,12 @@ fun AddPersonRoute(viewModel: AddPersonViewModel) {
 
     AddPersonScreen(
         state = state,
-        onAddPerson = {
+        onAddOrSavePerson = {
             viewModel.handleOnAddOrUpdatePerson()
         },
+        onIsCurrentUserChange = {
+            viewModel.handleOnCheckedChange(it)
+        }
     )
 }
 
@@ -55,7 +65,8 @@ fun AddPersonRoute(viewModel: AddPersonViewModel) {
 @Composable
 private fun AddPersonScreen(
     state: AddPersonState,
-    onAddPerson: () -> Unit
+    onAddOrSavePerson: () -> Unit,
+    onIsCurrentUserChange: (Boolean) -> Unit
 ) {
     Scaffold(topBar = { SplittaAppBar("Add member") }) { innerPadding ->
         Column(
@@ -88,22 +99,31 @@ private fun AddPersonScreen(
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
-                SplittaTextField(
-                    state = state.balance,
-                    label = "Starting Balance",
-                    leadingIcon = LeadingIcon.Icon(R.drawable.account_balance_wallet_24px),
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Done,
-                        keyboardType = KeyboardType.Number
-                    ),
-                    supportingText = "Optional",
-                    modifier = Modifier.fillMaxWidth()
-                )
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .padding(end = Padding.medium)
+                            .size(28.dp),
+                    ) {
+                        Icon(
+                            imageVector = ImageVector.vectorResource(R.drawable.star_24px),
+                            contentDescription = "Person Icon"
+                        )
+                    }
+                    Text(
+                        text = "Use this as the current user",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(checked = state.isCurrentUser, onCheckedChange = onIsCurrentUserChange)
+                }
             }
 
             SplittaButton(
                 title = if (state.isEdit) "Save" else "Add",
-                onClick = onAddPerson,
+                onClick = onAddOrSavePerson,
                 trailingIcon = {
                     Icon(
                         imageVector = ImageVector.vectorResource(
@@ -125,7 +145,8 @@ fun AddPersonScreenPreview() {
     SplittaTheme() {
         AddPersonScreen(
             state = AddPersonState(),
-            onAddPerson = {},
+            onAddOrSavePerson = {},
+            onIsCurrentUserChange = {}
         )
     }
 }

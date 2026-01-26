@@ -2,6 +2,8 @@ package com.oladahl.splitta.di
 
 import com.oladahl.splitta.common.Constant.API_KEY
 import com.oladahl.splitta.data.local.db.PersonCacheImpl
+import com.oladahl.splitta.data.local.preferences.AppPreferences
+import com.oladahl.splitta.data.local.preferences.AppPreferencesImpl
 import com.oladahl.splitta.data.remote.api.CurrencyApi
 import com.oladahl.splitta.data.remote.api.CurrencyApiKtorImpl
 import com.oladahl.splitta.data.remote.repository.CurrencyRepositoryImpl
@@ -10,6 +12,7 @@ import com.oladahl.splitta.domain.cache.PersonCache
 import com.oladahl.splitta.domain.repository.CurrencyRepository
 import com.oladahl.splitta.domain.repository.PersonsRepository
 import com.oladahl.splitta.domain.use_case.GetExchangeRatesUseCase
+import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.DefaultRequest
 import io.ktor.client.plugins.HttpTimeout
@@ -47,5 +50,6 @@ val commonModule = module {
     single<CurrencyApi> { CurrencyApiKtorImpl(get()) }
     single<CurrencyRepository> { CurrencyRepositoryImpl(get()) }
     single<PersonCache> { PersonCacheImpl(get()) }
-    single<PersonsRepository> { PersonsRepositoryImpl(get()) }
+    single<AppPreferences> { AppPreferencesImpl(Settings()) }
+    single<PersonsRepository> { PersonsRepositoryImpl(get(), get()) }
 }

@@ -15,19 +15,16 @@ class PersonCacheImpl(
     private val database = PersonDatabase(databaseDriverFactory.createDriver())
     private val dbQueries = database.personDatabaseQueries
 
-    override fun addPerson(person: Person) {
+    override fun addPerson(person: Person): String {
+        val newId = IdGenerator.newId()
         dbQueries.insertPerson(
-            id = IdGenerator.newId(),
+            id = newId,
             firstName = person.firstName,
             lastName = person.lastName,
             balance = person.balance
         )
 
-//        dbQueries.inserOrReplacePerson(
-//            firstName = person.firstName,
-//            lastName = person.lastName,
-//            balance = person.balance
-//        )
+        return newId
     }
 
     override fun updatePerson(person: Person) {
@@ -39,19 +36,10 @@ class PersonCacheImpl(
         )
     }
 
-    override fun getAllPersonsFlow(): Flow<List<Person>> = callbackFlow {
+    override fun getAllPersonsAsFlow(): Flow<List<Person>> = callbackFlow {
         val listener = Query.Listener {
             try {
-                val persons = dbQueries.getAllPersons()
-                    .executeAsList()
-                    .map {
-                        Person(
-                            id = it.id,
-                            firstName = it.firstName,
-                            lastName = it.lastName,
-                            balance = it.balance
-                        )
-                    }
+                val persons = getAllPersons()
                 trySend(persons)
             } catch (e: Exception) {
                 trySend(emptyList())

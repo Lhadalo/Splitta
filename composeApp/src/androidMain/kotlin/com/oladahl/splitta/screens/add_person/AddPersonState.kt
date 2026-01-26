@@ -11,5 +11,6 @@ data class AddPersonState(
     val lastName: TextFieldState = TextFieldState(),
     val lastNameError: UiText? = null,
     val balance: TextFieldState = TextFieldState(),
-    val isEdit: Boolean = false
+    val isEdit: Boolean = false,
+    val isCurrentUser: Boolean = false
 )

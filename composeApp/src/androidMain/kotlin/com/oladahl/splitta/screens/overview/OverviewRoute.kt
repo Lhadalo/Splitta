@@ -1,6 +1,5 @@
 package com.oladahl.splitta.screens.overview
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.R
@@ -49,7 +47,6 @@ fun OverviewRoute(viewModel: OverviewViewModel = koinViewModel()) {
         )
     }
 
-    val context = LocalContext.current
     AddOptionBottomSheet(
         isPresented = state.isPresentingAddOptions,
         onOptionClick = {
@@ -106,11 +103,11 @@ private fun OverviewScreen(
                     .fillMaxSize()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
             ) {
-                if (state.profile != null) {
+                if (state.currentUser != null) {
                     item {
                         ProfileItem(
-                            name = state.profile.fullName,
-                            balance = state.profile.balance,
+                            name = state.currentUser.fullName,
+                            balance = state.currentUser.balance,
                             onClick = {},
                             modifier = Modifier
                                 .padding(horizontal = Padding.medium)
@@ -120,7 +117,7 @@ private fun OverviewScreen(
                 }
 
                 itemsWithDivider(
-                    items = state.persons,
+                    items = state.users,
                     key = { it.id }
                 ) { person ->
                     PersonOverviewItem(
@@ -136,7 +133,7 @@ private fun OverviewScreen(
                 }
             }
 
-            if (state.persons.isEmpty()) {
+            if (state.users.isEmpty()) {
                 Text(text = "No persons, please add a new member.")
             }
         }
@@ -149,8 +146,8 @@ fun OverviewScreenPreview() {
     SplittaTheme() {
         OverviewScreen(
             state = OverviewState(
-                profile = Person.forPreview(),
-                persons = Person.forPreviews()
+                currentUser = Person.forPreview(),
+                users = Person.forPreviews()
             ),
             onAction = {}
         )

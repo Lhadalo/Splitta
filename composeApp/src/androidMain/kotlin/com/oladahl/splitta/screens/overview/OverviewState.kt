@@ -6,8 +6,8 @@ import com.oladahl.splitta.domain.model.Person
 
 @Immutable
 data class OverviewState(
-    val profile: Person? = null,
-    val persons: List<Person> = emptyList(),
+    val currentUser: Person? = null,
+    val users: List<Person> = emptyList(),
     val isPresentingEditPerson: Boolean = false,
     val isPresentingPersonDeleted: Boolean = false,
     val isPresentingAddOptions: Boolean = false,

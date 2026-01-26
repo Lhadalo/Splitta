@@ -4,7 +4,8 @@ data class Person(
     val id: String = "",
     val firstName: String,
     val lastName: String,
-    val balance: Double
+    val balance: Double,
+    val isCurrentUser: Boolean = false
 ) {
     val fullName: String
         get() = "$firstName $lastName"
@@ -14,7 +15,8 @@ data class Person(
             id = "1",
             firstName = "Molgan",
             lastName = "Johansson",
-            balance = 123.0
+            balance = 123.0,
+            isCurrentUser = true
         )
 
         fun forPreviews(): List<Person> = listOf(

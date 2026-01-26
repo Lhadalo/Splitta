@@ -26,13 +26,12 @@ class OverviewViewModel(
     private var editPerson: Person? = null
 
     private val _state = MutableStateFlow(
-        OverviewState(
-            profile = Person.forPreview()
-        )
+        OverviewState()
     )
     val state = _state
         .onStart {
             observePersons()
+            observeCurrentPerson()
         }
         .stateIn(
             scope = viewModelScope,
@@ -123,8 +122,28 @@ class OverviewViewModel(
     private fun observePersons() {
         personsRepository.getAllPersonsAsFlow()
             .onEach { persons ->
-                _state.emit(_state.value.copy(persons = persons))
+                for (person in persons) {
+                    AppLogger.testHej("Person: $person")
+                }
+
+                val currentUser = persons.find { it.isCurrentUser }
+                val users = persons.filter { !it.isCurrentUser }
+
+                _state.emit(
+                    _state.value.copy(
+                        users = users,
+                        currentUser = currentUser
+                    )
+                )
             }
             .launchIn(viewModelScope)
+    }
+
+    private fun observeCurrentPerson() {
+//        personsRepository.getCurrentPerson()
+//            .onEach { person ->
+//                _state.emit(_state.value.copy(profile = person))
+//            }
+//            .launchIn(viewModelScope)
     }
 }
