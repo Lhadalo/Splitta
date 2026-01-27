@@ -1,4 +1,4 @@
-package com.oladahl.splitta.screens.conversion
+package com.oladahl.splitta.screens.currency
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement

@@ -1,6 +1,4 @@
-import org.gradle.declarative.dsl.schema.FqName.Empty.packageName
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -15,7 +13,7 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_17)
         }
     }
-    
+
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -56,6 +54,9 @@ kotlin {
             // Multiplatform Settings
             implementation(libs.multiplatform.settings.noarg)
             implementation(libs.multiplatform.settings.coroutines)
+
+            // DateTime
+            implementation(libs.kotlinx.datetime)
         }
         iosMain.dependencies {
             // Ktor
@@ -80,7 +81,7 @@ android {
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()
     }
-    buildToolsVersion= "35.0.0"
+    buildToolsVersion = "35.0.0"
 }
 
 sqldelight {

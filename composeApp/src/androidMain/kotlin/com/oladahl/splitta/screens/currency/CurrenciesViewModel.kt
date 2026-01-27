@@ -1,8 +1,11 @@
-package com.oladahl.splitta.screens.conversion
+package com.oladahl.splitta.screens.currency
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.oladahl.splitta.R
+import com.oladahl.splitta.common.util.mapToDrawableResource
+import com.oladahl.splitta.domain.model.CurrencyCode
 import com.oladahl.splitta.domain.model.ResponseState
 import com.oladahl.splitta.domain.use_case.GetExchangeRatesUseCase
 import com.oladahl.splitta.model.CurrencyUI
@@ -18,13 +21,24 @@ import kotlinx.coroutines.flow.update
 data class CurrenciesScreenState(
     val isLoading: Boolean = false,
     val currencies: List<CurrencyUI> = emptyList(),
+    val suggestedCurrencies: List<CurrencyUI> = emptyList(),
+
     val selectedCurrency: CurrencyUI? = null
 )
 
 class CurrenciesViewModel(
     private val getExchangeRatesUseCase: GetExchangeRatesUseCase
 ) : ViewModel() {
-    private val _state = MutableStateFlow(CurrenciesScreenState())
+    private val _state = MutableStateFlow(
+        CurrenciesScreenState(
+            suggestedCurrencies = listOf(
+                CurrencyCode.SEK.mapToCurrencyUI(),
+                CurrencyCode.EUR.mapToCurrencyUI(),
+                CurrencyCode.CZK.mapToCurrencyUI(),
+                CurrencyCode.KRW.mapToCurrencyUI()
+            )
+        )
+    )
     val state = _state
         .onStart { loadExchangeRates() }
         .stateIn(
@@ -47,13 +61,16 @@ class CurrenciesViewModel(
                     }
 
                     is ResponseState.Success -> {
-                        Log.d("ViewModel", "Is Success")
-                        Log.d("ViewModel", responseState.data.toString())
-
                         val currencies = responseState.data
                             .map { it.mapToCurrencyUI() }
 
-                        _state.emit(CurrenciesScreenState(currencies = currencies))
+                        val suggestedCurrencies = listOf<CurrencyUI>()
+
+                        _state.emit(
+                            state.value.copy(
+                                currencies = currencies,
+                            )
+                        )
                     }
                 }
             }
@@ -66,5 +83,14 @@ class CurrenciesViewModel(
 
     fun hideDialog() {
         _state.update { it.copy(selectedCurrency = null) }
+    }
+
+    fun CurrencyCode.mapToCurrencyUI(): CurrencyUI {
+        return CurrencyUI(
+            code = this.name,
+            rate = 0.0,
+            country = this.country,
+            flagIcon = this.flag.mapToDrawableResource()
+        )
     }
 }

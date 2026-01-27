@@ -42,9 +42,11 @@ class OverviewViewModel(
     fun handleAction(action: OverviewScreenAction) {
         when (action) {
             OverviewScreenAction.OnFabClick -> {
-                _state.value = _state.value.copy(
-                    isPresentingAddOptions = true
-                )
+                navigator.navigateTo(Route.AddPerson)
+
+//                _state.value = _state.value.copy(
+//                    isPresentingAddOptions = true
+//                )
             }
 
             is OverviewScreenAction.OnPersonClick -> {
@@ -62,7 +64,8 @@ class OverviewViewModel(
                 _state.value = _state.value.copy(
                     isPresentingEditPerson = false,
                     isPresentingPersonDeleted = false,
-                    isPresentingAddOptions = false
+                    isPresentingAddOptions = false,
+                    isPresentingCurrencies = false
                 )
             }
 
@@ -115,6 +118,10 @@ class OverviewViewModel(
                         _state.value = _state.value.copy(isPresentingAddOptions = false)
                     }
                 }
+            }
+
+            OverviewScreenAction.OnChangeCurrency -> {
+                _state.value = _state.value.copy(isPresentingCurrencies = true)
             }
         }
     }

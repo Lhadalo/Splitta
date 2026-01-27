@@ -153,4 +153,3 @@ enum class CurrencyCode(val country: String, val flag: AppIcon) {
     ZMW(country = "Zambia", flag = AppIcon.ZMW),
     ZWL(country = "Zimbabwe", flag = AppIcon.ZWL)
 }
-

@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.R
@@ -85,7 +86,8 @@ private fun AddPersonScreen(
                     leadingIcon = LeadingIcon.Icon(R.drawable.person_24px),
                     errorMessage = state.firstNameError?.value,
                     keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Next
+                        imeAction = ImeAction.Next,
+                        capitalization = KeyboardCapitalization.Words
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -95,7 +97,8 @@ private fun AddPersonScreen(
                     leadingIcon = LeadingIcon.Empty,
                     errorMessage = state.lastNameError?.value,
                     keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Next
+                        imeAction = ImeAction.Done,
+                        capitalization = KeyboardCapitalization.Words
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )

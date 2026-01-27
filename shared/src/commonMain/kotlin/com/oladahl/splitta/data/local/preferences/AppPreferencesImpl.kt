@@ -5,6 +5,7 @@ import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.coroutines.toFlowSettings
 import kotlinx.coroutines.flow.Flow
+import kotlin.time.Instant
 
 @OptIn(ExperimentalSettingsApi::class)
 class AppPreferencesImpl(private val settings: Settings) : AppPreferences {
@@ -17,6 +18,14 @@ class AppPreferencesImpl(private val settings: Settings) : AppPreferences {
 
     private val flowSettings = (settings as ObservableSettings).toFlowSettings()
 
+
+    override fun saveLastUpdated(lastUpdated: String) {
+        settings.putLong(TIMESTAMP_KEY, Instant.parse(lastUpdated).toEpochMilliseconds())
+    }
+
+    override fun getLastUpdated(): Long? {
+        return settings.getLongOrNull(TIMESTAMP_KEY)
+    }
 
     override fun saveCurrentPersonId(personId: String) {
         settings.putString(CURRENT_PERSON_KEY, personId)

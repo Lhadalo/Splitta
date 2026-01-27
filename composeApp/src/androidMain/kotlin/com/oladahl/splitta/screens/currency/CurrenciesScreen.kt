@@ -1,24 +1,21 @@
-package com.oladahl.splitta.screens.conversion
+package com.oladahl.splitta.screens.currency
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.oladahl.splitta.common.component.SplittaAppBar
+import com.oladahl.splitta.common.extension.itemsWithDivider
 import com.oladahl.splitta.model.CurrencyUI
+import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.androidx.compose.koinViewModel
@@ -50,17 +47,7 @@ private fun CurrenciesScreen(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Currencies",
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            )
-        },
+        topBar = { SplittaAppBar(title = "Currencies") },
         modifier = Modifier.fillMaxSize()
     ) { systemPadding ->
         Box(
@@ -69,15 +56,17 @@ private fun CurrenciesScreen(
         ) {
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(systemPadding)
+                    .fillMaxSize(),
+                contentPadding = PaddingValues(
+                    top = systemPadding.calculateTopPadding() + Padding.medium,
+                    bottom = systemPadding.calculateBottomPadding()
+                )
             ) {
-                items(state.currencies) { currency ->
+                itemsWithDivider(state.currencies, key = { it.code }) { currency ->
                     CurrencyItem(
                         currency = currency,
                         onClick = { onCurrencyClick(currency) }
                     )
-                    HorizontalDivider()
                 }
             }
 

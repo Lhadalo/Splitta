@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ import com.oladahl.splitta.R
 import com.oladahl.splitta.common.component.SplittaAppBar
 import com.oladahl.splitta.common.extension.itemsWithDivider
 import com.oladahl.splitta.domain.model.Person
+import com.oladahl.splitta.screens.currency.CurrenciesBottomSheet
 import com.oladahl.splitta.screens.overview.component.AddOptionBottomSheet
 import com.oladahl.splitta.screens.overview.component.PersonOptionsDialog
 import com.oladahl.splitta.screens.overview.component.PersonOverviewItem
@@ -57,6 +59,11 @@ fun OverviewRoute(viewModel: OverviewViewModel = koinViewModel()) {
         }
     )
 
+    CurrenciesBottomSheet(
+        isVisible = state.isPresentingCurrencies,
+        onDismissRequest = { viewModel.handleAction(OverviewScreenAction.OnDismissRequest) }
+    )
+
     OverviewScreen(
         state = state,
         onAction = viewModel::handleAction
@@ -75,7 +82,15 @@ private fun OverviewScreen(
             SplittaAppBar(
                 title = "Overview",
                 hasNavigation = false,
-                scrollBehavior = scrollBehavior
+                scrollBehavior = scrollBehavior,
+                actions = {
+                    IconButton(onClick = { onAction(OverviewScreenAction.OnChangeCurrency) }) {
+                        Icon(
+                            imageVector = ImageVector.vectorResource(R.drawable.outline_more_vert_24),
+                            contentDescription = "More"
+                        )
+                    }
+                }
             )
         },
         snackbarHost = {

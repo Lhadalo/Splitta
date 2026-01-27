@@ -20,6 +20,17 @@ data class CurrencyUI(
                 flagIcon = R.drawable.afghanistan
             )
         }
+
+        fun forPreviews(): List<CurrencyUI> {
+            return List(20) {
+                CurrencyUI(
+                    code = "AFN",
+                    rate = 1.0,
+                    country = "Afghanistan",
+                    flagIcon = R.drawable.afghanistan
+                )
+            }
+        }
     }
 }
 

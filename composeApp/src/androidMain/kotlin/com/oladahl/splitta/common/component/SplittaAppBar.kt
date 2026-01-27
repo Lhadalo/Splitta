@@ -3,6 +3,7 @@
 package com.oladahl.splitta.common.component
 
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,7 +25,8 @@ fun SplittaAppBar(
     title: String,
     hasNavigation: Boolean = true,
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    onNavigationClick: (() -> Unit)? = null
+    onNavigationClick: (() -> Unit)? = null,
+    actions: @Composable (RowScope.() -> Unit) = {}
 ) {
     MediumTopAppBar(
         title = {
@@ -50,10 +52,9 @@ fun SplittaAppBar(
             }
         },
         scrollBehavior = scrollBehavior,
+        actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-//            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-//            navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            containerColor = MaterialTheme.colorScheme.background
         )
     )
 }

@@ -11,4 +11,5 @@ sealed interface OverviewScreenAction {
     data object OnPersonEdit : OverviewScreenAction
     data object OnPersonDelete : OverviewScreenAction
     data class OnAddOptionClick(val option: AddOption) : OverviewScreenAction
+    data object OnChangeCurrency : OverviewScreenAction
 }

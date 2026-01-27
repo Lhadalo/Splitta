@@ -1,6 +1,7 @@
 package com.oladahl.splitta.theme
 import androidx.compose.ui.graphics.Color
 
+
 val primaryLight = Color(0xFF914D00)
 val onPrimaryLight = Color(0xFFFFFFFF)
 val primaryContainerLight = Color(0xFFFC8B0A)

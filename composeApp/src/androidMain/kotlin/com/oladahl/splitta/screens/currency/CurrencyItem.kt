@@ -1,4 +1,4 @@
-package com.oladahl.splitta.screens.conversion
+package com.oladahl.splitta.screens.currency
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.oladahl.splitta.model.CurrencyUI
+import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -28,7 +29,7 @@ fun CurrencyItem(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Padding.mediumSmall),
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -40,7 +41,7 @@ fun CurrencyItem(
         Image(
             painter = painterResource(currency.flagIcon),
             contentDescription = "flag",
-            modifier = Modifier.size(46.dp)
+            modifier = Modifier.size(36.dp)
         )
         Text(
             text = currency.country,
