@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.oladahl.splitta.R
+import com.oladahl.splitta.common.component.SplittaCard
 import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.SplittaTheme
 
@@ -38,7 +38,9 @@ fun PersonOptionsDialog(
     onDeleteClick: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        SplittaCard(
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Padding.medium),
                 modifier = Modifier.padding(Padding.medium)

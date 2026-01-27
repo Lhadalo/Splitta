@@ -29,8 +29,7 @@ import com.oladahl.splitta.theme.SplittaTheme
 
 enum class AddOption {
     NEW_EXPENSE,
-    NEW_PAYMENT,
-    NEW_MEMBER
+    NEW_PAYMENT
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,12 +68,6 @@ private fun AddOptionBottomSheetContent(onOptionClick: (AddOption) -> Unit) {
             subtitle = "Add payment within the group",
             iconRes = R.drawable.send_money_24px,
             onClick = { onOptionClick(AddOption.NEW_PAYMENT) }
-        )
-        BottomSheetOption(
-            title = "New member",
-            subtitle = "Someone to split the costs with",
-            iconRes = R.drawable.person_add_24px,
-            onClick = { onOptionClick(AddOption.NEW_MEMBER) }
         )
     }
 }

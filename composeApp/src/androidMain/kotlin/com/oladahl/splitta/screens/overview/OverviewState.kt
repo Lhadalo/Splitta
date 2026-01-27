@@ -12,5 +12,6 @@ data class OverviewState(
     val isPresentingPersonDeleted: Boolean = false,
     val isPresentingAddOptions: Boolean = false,
     val isPresentingCurrencies: Boolean = false,
+    val isPresentingContextMenu: Boolean = false,
     val snackbarHostState: SnackbarHostState = SnackbarHostState()
 )

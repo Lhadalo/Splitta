@@ -2,14 +2,19 @@ package com.oladahl.splitta.screens.overview
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
@@ -21,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.R
 import com.oladahl.splitta.common.component.SplittaAppBar
@@ -84,11 +91,39 @@ private fun OverviewScreen(
                 hasNavigation = false,
                 scrollBehavior = scrollBehavior,
                 actions = {
-                    IconButton(onClick = { onAction(OverviewScreenAction.OnChangeCurrency) }) {
+                    FilledIconButton(
+                        onClick = { onAction(OverviewScreenAction.OnContextMenuClick) },
+                        colors = IconButtonDefaults.filledIconButtonColors(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.outline_more_vert_24),
                             contentDescription = "More"
                         )
+                    }
+                    DropdownMenu(
+                        expanded = state.isPresentingContextMenu,
+                        offset = DpOffset(x = (-10).dp, y = 0.dp),
+                        onDismissRequest = { onAction(OverviewScreenAction.OnDismissRequest) },
+                        modifier = Modifier.defaultMinSize(170.dp)
+                    ) {
+                        ContextMenuOption.entries.forEach { entry ->
+                            DropdownMenuItem(
+                                text = { Text(entry.title) },
+                                leadingIcon = {
+                                    Icon(
+                                        ImageVector.vectorResource(entry.leadingIcon),
+                                        contentDescription = entry.title
+                                    )
+                                },
+                                onClick = {
+                                    onAction(
+                                        OverviewScreenAction.OnContextMenuOptionClick(
+                                            entry
+                                        )
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             )

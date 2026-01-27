@@ -12,7 +12,6 @@ import com.oladahl.splitta.navigation.Route.EditPerson
 import com.oladahl.splitta.navigation.navigator.Navigator
 import com.oladahl.splitta.screens.overview.component.AddOption
 import com.oladahl.splitta.util.AppLogger
-import com.oladahl.splitta.util.ConnectivityObserver
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.launchIn
@@ -28,9 +27,7 @@ class OverviewViewModel(
 ) : ViewModel() {
     private var editPerson: Person? = null
 
-    private val _state = MutableStateFlow(
-        OverviewState()
-    )
+    private val _state = MutableStateFlow(OverviewState())
     val state = _state
         .onStart {
             observePersons()
@@ -66,7 +63,8 @@ class OverviewViewModel(
                     isPresentingEditPerson = false,
                     isPresentingPersonDeleted = false,
                     isPresentingAddOptions = false,
-                    isPresentingCurrencies = false
+                    isPresentingCurrencies = false,
+                    isPresentingContextMenu = false
                 )
             }
 
@@ -114,15 +112,32 @@ class OverviewViewModel(
                 when (action.option) {
                     AddOption.NEW_EXPENSE -> {}
                     AddOption.NEW_PAYMENT -> {}
-                    AddOption.NEW_MEMBER -> {
-                        navigator.navigateTo(Route.AddPerson)
-                        _state.value = _state.value.copy(isPresentingAddOptions = false)
-                    }
                 }
             }
 
             OverviewScreenAction.OnChangeCurrency -> {
                 _state.value = _state.value.copy(isPresentingCurrencies = true)
+            }
+
+            OverviewScreenAction.OnContextMenuClick -> {
+                _state.value = _state.value.copy(isPresentingContextMenu = true)
+            }
+
+            is OverviewScreenAction.OnContextMenuOptionClick -> {
+                _state.value = _state.value.copy(isPresentingContextMenu = false)
+                when (action.option) {
+                    ContextMenuOption.ADD_MEMBER -> {
+                        navigator.navigateTo(Route.AddPerson)
+                    }
+
+                    ContextMenuOption.CHANGE_CURRENCY -> {
+                        _state.value = _state.value.copy(isPresentingCurrencies = true)
+                    }
+
+                    ContextMenuOption.SETTINGS -> {
+                        // TODO
+                    }
+                }
             }
         }
     }
