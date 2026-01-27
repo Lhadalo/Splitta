@@ -21,6 +21,7 @@ class CurrencyRepositoryImpl(
     private val preferences: AppPreferences
 ) : CurrencyRepository {
     override suspend fun getLatestExchangeRates(): NetworkResult<List<Currency>> {
+        // TODO: This will not return any data if there is no internet connection and more than 1 day
         val isDataFresh = isDataFresh()
         if (isDataFresh) {
             AppLogger.debug("CurrencyRepository", "Data is fresh, returning from cache")

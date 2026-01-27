@@ -5,12 +5,14 @@ import androidx.compose.material3.SnackbarResult
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.oladahl.splitta.domain.model.Person
+import com.oladahl.splitta.domain.repository.CurrencyRepository
 import com.oladahl.splitta.domain.repository.PersonsRepository
 import com.oladahl.splitta.navigation.Route
 import com.oladahl.splitta.navigation.Route.EditPerson
 import com.oladahl.splitta.navigation.navigator.Navigator
 import com.oladahl.splitta.screens.overview.component.AddOption
 import com.oladahl.splitta.util.AppLogger
+import com.oladahl.splitta.util.ConnectivityObserver
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.launchIn
@@ -21,6 +23,7 @@ import kotlinx.coroutines.launch
 
 class OverviewViewModel(
     private val personsRepository: PersonsRepository,
+    private val currencyRepository: CurrencyRepository,
     private val navigator: Navigator<Route>
 ) : ViewModel() {
     private var editPerson: Person? = null
@@ -31,7 +34,7 @@ class OverviewViewModel(
     val state = _state
         .onStart {
             observePersons()
-            observeCurrentPerson()
+            refreshCurrencies()
         }
         .stateIn(
             scope = viewModelScope,
@@ -42,11 +45,9 @@ class OverviewViewModel(
     fun handleAction(action: OverviewScreenAction) {
         when (action) {
             OverviewScreenAction.OnFabClick -> {
-                navigator.navigateTo(Route.AddPerson)
-
-//                _state.value = _state.value.copy(
-//                    isPresentingAddOptions = true
-//                )
+                _state.value = _state.value.copy(
+                    isPresentingAddOptions = true
+                )
             }
 
             is OverviewScreenAction.OnPersonClick -> {
@@ -146,11 +147,9 @@ class OverviewViewModel(
             .launchIn(viewModelScope)
     }
 
-    private fun observeCurrentPerson() {
-//        personsRepository.getCurrentPerson()
-//            .onEach { person ->
-//                _state.emit(_state.value.copy(profile = person))
-//            }
-//            .launchIn(viewModelScope)
+    private fun refreshCurrencies() {
+        viewModelScope.launch {
+            currencyRepository.getLatestExchangeRates()
+        }
     }
 }

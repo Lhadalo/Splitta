@@ -151,5 +151,9 @@ enum class CurrencyCode(val country: String, val flag: AppIcon) {
     YER(country = "Yemen", flag = AppIcon.YER),
     ZAR(country = "South Africa", flag = AppIcon.ZAR),
     ZMW(country = "Zambia", flag = AppIcon.ZMW),
-    ZWL(country = "Zimbabwe", flag = AppIcon.ZWL)
+    ZWL(country = "Zimbabwe", flag = AppIcon.ZWL);
+
+    companion object {
+        val Default: CurrencyCode = SEK
+    }
 }

@@ -35,7 +35,7 @@ fun CurrenciesRoute() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CurrenciesScreen(
-    state: CurrenciesScreenState,
+    state: CurrenciesState,
     onCurrencyClick: (CurrencyUI) -> Unit,
     onDismissCurrencyDetail: () -> Unit
 ) {
@@ -65,7 +65,8 @@ private fun CurrenciesScreen(
                 itemsWithDivider(state.currencies, key = { it.code }) { currency ->
                     CurrencyItem(
                         currency = currency,
-                        onClick = { onCurrencyClick(currency) }
+                        onClick = { onCurrencyClick(currency) },
+                        isChecked = true
                     )
                 }
             }
@@ -82,7 +83,7 @@ private fun CurrenciesScreen(
 fun ConversionScreenPreview() {
     SplittaTheme() {
         CurrenciesScreen(
-            state = CurrenciesScreenState(),
+            state = CurrenciesState(),
             onCurrencyClick = {},
             onDismissCurrencyDetail = {}
         )
