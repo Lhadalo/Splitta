@@ -56,16 +56,6 @@ fun OverviewRoute(viewModel: OverviewViewModel = koinViewModel()) {
         )
     }
 
-    AddOptionBottomSheet(
-        isPresented = state.isPresentingAddOptions,
-        onOptionClick = {
-            viewModel.handleAction(OverviewScreenAction.OnAddOptionClick(it))
-        },
-        onDismissRequest = {
-            viewModel.handleAction(OverviewScreenAction.OnDismissRequest)
-        }
-    )
-
     CurrenciesBottomSheet(
         isVisible = state.isPresentingCurrencies,
         onDismissRequest = { viewModel.handleAction(OverviewScreenAction.OnDismissRequest) }
@@ -102,9 +92,10 @@ private fun OverviewScreen(
                     }
                     DropdownMenu(
                         expanded = state.isPresentingContextMenu,
+                        shape = MaterialTheme.shapes.small,
                         offset = DpOffset(x = (-10).dp, y = 0.dp),
                         onDismissRequest = { onAction(OverviewScreenAction.OnDismissRequest) },
-                        modifier = Modifier.defaultMinSize(170.dp)
+                        modifier = Modifier.defaultMinSize(200.dp)
                     ) {
                         ContextMenuOption.entries.forEach { entry ->
                             DropdownMenuItem(

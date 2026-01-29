@@ -17,4 +17,7 @@ sealed interface Route : NavKey {
 
     @Serializable
     object Currencies : Route
+
+    @Serializable
+    object AddExpense : Route
 }

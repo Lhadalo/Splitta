@@ -28,7 +28,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.R
-import com.oladahl.splitta.common.component.LeadingIcon
 import com.oladahl.splitta.common.component.SplittaAppBar
 import com.oladahl.splitta.common.component.SplittaButton
 import com.oladahl.splitta.common.component.SplittaTextField
@@ -82,8 +81,7 @@ private fun AddPersonScreen(
             ) {
                 SplittaTextField(
                     state = state.firstName,
-                    label = "First Name",
-                    leadingIcon = LeadingIcon.Icon(R.drawable.person_24px),
+                    placeholder = "First Name",
                     errorMessage = state.firstNameError?.value,
                     keyboardOptions = KeyboardOptions(
                         imeAction = ImeAction.Next,
@@ -93,8 +91,7 @@ private fun AddPersonScreen(
                 )
                 SplittaTextField(
                     state = state.lastName,
-                    label = "Last Name",
-                    leadingIcon = LeadingIcon.Empty,
+                    placeholder = "Last Name",
                     errorMessage = state.lastNameError?.value,
                     keyboardOptions = KeyboardOptions(
                         imeAction = ImeAction.Done,
@@ -102,7 +99,6 @@ private fun AddPersonScreen(
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
-
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier

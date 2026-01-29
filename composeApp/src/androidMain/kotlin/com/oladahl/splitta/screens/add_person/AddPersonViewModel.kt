@@ -64,7 +64,7 @@ class AddPersonViewModel(
             if (firstName.isBlank()) UiText.Resource(R.string.error_first_name_empty) else null
 
         val lastNameError =
-            if (lastName.isBlank()) UiText.Resource(R.string.error_first_name_empty) else null
+            if (lastName.isBlank()) UiText.Resource(R.string.error_last_name_empty) else null
 
         if (firstNameError != null || lastNameError != null) {
             _state.value = state.value.copy(

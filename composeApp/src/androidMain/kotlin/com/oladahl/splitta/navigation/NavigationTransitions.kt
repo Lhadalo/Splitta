@@ -13,7 +13,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MotionScheme
 import androidx.navigation3.ui.NavDisplay
 
-const val defaultDuration = 350
+private const val defaultDuration = 350
 
 fun <T> AnimatedContentTransitionScope<T>.slideUpEnterTransition(): EnterTransition {
     return slideIntoContainer(
@@ -22,12 +22,11 @@ fun <T> AnimatedContentTransitionScope<T>.slideUpEnterTransition(): EnterTransit
     )
 }
 
-
 fun <T> AnimatedContentTransitionScope<T>.slideEnterTransition(): EnterTransition {
     return slideIntoContainer(
         towards = AnimatedContentTransitionScope.SlideDirection.Start,
         animationSpec = MotionScheme.standard().defaultSpatialSpec()
-    ) + fadeIn()
+    )
 }
 
 fun fadeEnterTransition(): EnterTransition {
@@ -65,7 +64,7 @@ fun <T> AnimatedContentTransitionScope<T>.slidePopExitTransition(): ExitTransiti
     return slideOutOfContainer(
         towards = AnimatedContentTransitionScope.SlideDirection.End,
         animationSpec = MotionScheme.standard().slowSpatialSpec(),
-        targetOffset = { it  }
+        targetOffset = { it }
     )
 }
 

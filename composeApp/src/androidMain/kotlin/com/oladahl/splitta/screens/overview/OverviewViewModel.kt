@@ -10,7 +10,6 @@ import com.oladahl.splitta.domain.repository.PersonsRepository
 import com.oladahl.splitta.navigation.Route
 import com.oladahl.splitta.navigation.Route.EditPerson
 import com.oladahl.splitta.navigation.navigator.Navigator
-import com.oladahl.splitta.screens.overview.component.AddOption
 import com.oladahl.splitta.util.AppLogger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,9 +41,7 @@ class OverviewViewModel(
     fun handleAction(action: OverviewScreenAction) {
         when (action) {
             OverviewScreenAction.OnFabClick -> {
-                _state.value = _state.value.copy(
-                    isPresentingAddOptions = true
-                )
+                navigator.navigateTo(Route.AddExpense)
             }
 
             is OverviewScreenAction.OnPersonClick -> {
@@ -52,67 +49,19 @@ class OverviewViewModel(
             }
 
             is OverviewScreenAction.OnPersonLongClick -> {
-                editPerson = action.person
-                _state.value = _state.value.copy(
-                    isPresentingEditPerson = true
-                )
+                showEditPersonDialog(action.person)
             }
 
             OverviewScreenAction.OnDismissRequest -> {
-                _state.value = _state.value.copy(
-                    isPresentingEditPerson = false,
-                    isPresentingPersonDeleted = false,
-                    isPresentingAddOptions = false,
-                    isPresentingCurrencies = false,
-                    isPresentingContextMenu = false
-                )
+                handleDismissActions()
             }
 
             is OverviewScreenAction.OnPersonDelete -> {
-                _state.value = _state.value.copy(
-                    isPresentingEditPerson = false,
-                    isPresentingPersonDeleted = true
-                )
-
-                val personToDelete = editPerson ?: return
-                personsRepository.deletePerson(personToDelete)
-
-                viewModelScope.launch {
-                    val result = state.value.snackbarHostState.showSnackbar(
-                        message = "${personToDelete.fullName} deleted.",
-                        actionLabel = "Undo",
-                        duration = SnackbarDuration.Long
-                    )
-                    when (result) {
-                        SnackbarResult.ActionPerformed -> {
-                            // Restore person to database
-                            personsRepository.addPerson(personToDelete)
-                            AppLogger.testHej("Action Performed")
-                        }
-
-                        SnackbarResult.Dismissed -> {
-                            /* Handle snackbar dismissed */
-                            AppLogger.testHej("Dismissed")
-                        }
-                    }
-
-                    AppLogger.testHej("Person gone")
-                    // Clear state
-                    editPerson = null
-                }
+                handleOnPersonDelete()
             }
 
             is OverviewScreenAction.OnPersonEdit -> {
-                val personToEdit = editPerson ?: return
-                navigator.navigateTo(EditPerson(personToEdit.id))
-                _state.value = _state.value.copy(isPresentingEditPerson = false)
-            }
-
-            is OverviewScreenAction.OnAddOptionClick -> {
-                when (action.option) {
-                    AddOption.NEW_EXPENSE -> {}
-                    AddOption.NEW_PAYMENT -> {}
-                }
+                handleOnPersonEdit()
             }
 
             OverviewScreenAction.OnChangeCurrency -> {
@@ -124,22 +73,85 @@ class OverviewViewModel(
             }
 
             is OverviewScreenAction.OnContextMenuOptionClick -> {
-                _state.value = _state.value.copy(isPresentingContextMenu = false)
-                when (action.option) {
-                    ContextMenuOption.ADD_MEMBER -> {
-                        navigator.navigateTo(Route.AddPerson)
-                    }
-
-                    ContextMenuOption.CHANGE_CURRENCY -> {
-                        _state.value = _state.value.copy(isPresentingCurrencies = true)
-                    }
-
-                    ContextMenuOption.SETTINGS -> {
-                        // TODO
-                    }
-                }
+                handleOnContextMenuOptionClick(action.option)
             }
         }
+    }
+
+    private fun handleOnPersonDelete() {
+        viewModelScope.launch {
+            _state.emit(
+                state.value.copy(
+                    isPresentingEditPerson = false,
+                    isPresentingPersonDeleted = true
+                )
+            )
+
+            val personToDelete = editPerson ?: return@launch
+            personsRepository.deletePerson(personToDelete)
+
+            // Wait for result delay
+            val result = state.value.snackbarHostState.showSnackbar(
+                message = "${personToDelete.fullName} deleted.",
+                actionLabel = "Undo",
+                duration = SnackbarDuration.Long
+            )
+
+            // Handle result
+            when (result) {
+                SnackbarResult.ActionPerformed -> {
+                    // Restore person to database
+                    personsRepository.addPerson(personToDelete)
+                }
+
+                SnackbarResult.Dismissed -> {
+                    // Do nothing
+                }
+            }
+
+            // Clear state
+            editPerson = null
+        }
+    }
+
+    private fun handleOnPersonEdit() {
+        val personToEdit = editPerson ?: return
+        navigator.navigateTo(EditPerson(personToEdit.id))
+        _state.value = _state.value.copy(isPresentingEditPerson = false)
+    }
+
+    private fun handleOnContextMenuOptionClick(option: ContextMenuOption) {
+        _state.value = _state.value.copy(isPresentingContextMenu = false)
+        when (option) {
+            ContextMenuOption.ADD_MEMBER -> {
+                navigator.navigateTo(Route.AddPerson)
+            }
+
+            ContextMenuOption.CHANGE_CURRENCY -> {
+                _state.value = _state.value.copy(isPresentingCurrencies = true)
+            }
+
+            ContextMenuOption.SETTINGS -> {
+                // TODO
+            }
+        }
+    }
+
+    private fun handleDismissActions() {
+        _state.value = _state.value.copy(
+            isPresentingEditPerson = false,
+            isPresentingPersonDeleted = false,
+            isPresentingAddOptions = false,
+            isPresentingCurrencies = false,
+            isPresentingContextMenu = false
+        )
+    }
+
+    private fun showEditPersonDialog(person: Person) {
+        editPerson = person
+        _state.value = _state.value.copy(
+            isPresentingEditPerson = true
+        )
     }
 
     private fun observePersons() {

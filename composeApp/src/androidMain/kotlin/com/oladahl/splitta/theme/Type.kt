@@ -42,7 +42,10 @@ val AppTypography = Typography(
         fontFamily = displayFontFamily,
         fontWeight = FontWeight.SemiBold
     ),
-    titleMedium = baseline.titleMedium.copy(fontFamily = displayFontFamily),
+    titleMedium = baseline.titleMedium.copy(
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp
+    ),
     titleSmall = baseline.titleSmall.copy(fontFamily = displayFontFamily),
     bodyLarge = baseline.bodyLarge,
     bodyMedium = baseline.bodyMedium.copy(fontFamily = bodyFontFamily),
@@ -52,7 +55,10 @@ val AppTypography = Typography(
         fontSize = 16.sp,
         fontWeight = FontWeight.Bold
     ),
-    labelMedium = baseline.labelMedium.copy(fontFamily = bodyFontFamily),
+    labelMedium = baseline.labelMedium.copy(
+        fontFamily = bodyFontFamily,
+        fontSize = 14.sp
+    ),
     labelSmall = baseline.labelSmall.copy(fontFamily = bodyFontFamily),
 )
 
