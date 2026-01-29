@@ -46,7 +46,10 @@ val AppTypography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 20.sp
     ),
-    titleSmall = baseline.titleSmall.copy(fontFamily = displayFontFamily),
+    titleSmall = baseline.titleSmall.copy(
+        fontFamily = displayFontFamily,
+        fontSize = 18.sp
+    ),
     bodyLarge = baseline.bodyLarge,
     bodyMedium = baseline.bodyMedium.copy(fontFamily = bodyFontFamily),
     bodySmall = baseline.bodySmall.copy(fontFamily = bodyFontFamily),

@@ -1,14 +1,15 @@
 package com.oladahl.splitta.theme
+
 import androidx.compose.ui.graphics.Color
 
 
-val primaryLight = Color(0xFF914D00)
-val onPrimaryLight = Color(0xFFFFFFFF)
-val primaryContainerLight = Color(0xFFFC8B0A)
-val onPrimaryContainerLight = Color(0xFF603100)
+val primaryLight = Color(0xFF141C50)
+val onPrimaryLight = Color(0xFFFDFFFF)
+val primaryContainerLight = Color(0xFF121A55)
+val onPrimaryContainerLight = Color(0xFFFFFFFF)
 val onPrimaryContainerLightVariant = Color(0xFFFFFFFF)
-val secondaryLight = Color(0xFF855327)
-val onSecondaryLight = Color(0xFFFFFFFF)
+val secondaryLight = Color(0xFF64D1DF)
+val onSecondaryLight = Color(0xFFF6F8FF)
 val secondaryContainerLight = Color(0xFFFEBB86)
 val onSecondaryContainerLight = Color(0xFF79491E)
 val tertiaryLight = Color(0xFF5B6400)
@@ -33,11 +34,11 @@ val inverseOnSurfaceLight = Color(0xFFFFEDE3)
 val inversePrimaryLight = Color(0xFFFFB77D)
 val surfaceDimLight = Color(0xFFEAD6CA)
 val surfaceBrightLight = Color(0xFFFFF8F5)
-val surfaceContainerLowestLight = Color(0xFFFFFFFF)
-val surfaceContainerLowLight = Color(0xFFF2F1F0)
-val surfaceContainerLight = Color(0xFFE9E9E8)
-val surfaceContainerHighLight = Color(0xFFF9E4D7)
-val surfaceContainerHighestLight = Color(0xFFF3DFD2)
+val surfaceContainerLowestLight = Color(0xFFF9FAFF)
+val surfaceContainerLowLight = Color(0xFFF1F3FF)
+val surfaceContainerLight = Color(0xFFE7EAFF)
+val surfaceContainerHighLight = Color(0xFFDDE1FF)
+val surfaceContainerHighestLight = Color(0xFFD2D7FF)
 
 val primaryLightMediumContrast = Color(0xFF562B00)
 val onPrimaryLightMediumContrast = Color(0xFFFFFFFF)

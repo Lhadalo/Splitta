@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -45,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.oladahl.splitta.common.util.mapToDrawableResource
 import com.oladahl.splitta.domain.model.CurrencyCode
 import com.oladahl.splitta.theme.Padding
+import com.oladahl.splitta.theme.Spacing
 import com.oladahl.splitta.theme.SplittaTheme
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -102,13 +102,13 @@ fun SplittaTextField(
                         color = borderColor
                     ),
                     tonalElevation = 0.dp,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = MaterialTheme.shapes.small,
                     color =
                         if (errorMessage != null) MaterialTheme.colorScheme.errorContainer
                         else MaterialTheme.colorScheme.surfaceContainerLowest,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(62.dp),
+                        .height(Spacing.defaultComponentHeight),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

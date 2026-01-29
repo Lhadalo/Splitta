@@ -2,13 +2,13 @@ package com.oladahl.splitta.screens.add_person
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -23,9 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.R
 import com.oladahl.splitta.common.component.SplittaAppBar
@@ -73,7 +73,8 @@ private fun AddPersonScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(Padding.medium)
+                .padding(horizontal = Padding.medium)
+                .padding(bottom = Padding.medium)
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Padding.small),
@@ -99,29 +100,20 @@ private fun AddPersonScreen(
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
+                Spacer(modifier = Modifier.height(Padding.small))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .padding(end = Padding.medium)
-                            .size(28.dp),
-                    ) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.star_24px),
-                            contentDescription = "Person Icon"
-                        )
-                    }
                     Text(
                         text = "Use this as the current user",
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f)
                     )
                     Switch(checked = state.isCurrentUser, onCheckedChange = onIsCurrentUserChange)
                 }
             }
-
             SplittaButton(
-                title = if (state.isEdit) "Save" else "Add",
+                title = if (state.isEdit) "Save member" else "Add member",
                 onClick = onAddOrSavePerson,
                 trailingIcon = {
                     Icon(
