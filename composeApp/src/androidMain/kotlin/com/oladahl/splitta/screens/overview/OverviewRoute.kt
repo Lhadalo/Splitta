@@ -34,7 +34,7 @@ import com.oladahl.splitta.common.component.SplittaAppBar
 import com.oladahl.splitta.common.extension.itemsWithDivider
 import com.oladahl.splitta.domain.model.Person
 import com.oladahl.splitta.screens.currency.CurrenciesBottomSheet
-import com.oladahl.splitta.screens.overview.component.AddOptionBottomSheet
+import com.oladahl.splitta.screens.currency.CurrenciesViewModel
 import com.oladahl.splitta.screens.overview.component.PersonOptionsDialog
 import com.oladahl.splitta.screens.overview.component.PersonOverviewItem
 import com.oladahl.splitta.screens.overview.component.ProfileItem
@@ -48,6 +48,19 @@ import org.koin.androidx.compose.koinViewModel
 fun OverviewRoute(viewModel: OverviewViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    val currenciesViewModel = koinViewModel<CurrenciesViewModel>()
+    val currencyState by currenciesViewModel.state.collectAsStateWithLifecycle()
+
+    CurrenciesBottomSheet(
+        isVisible = state.isPresentingCurrencies,
+        state = currencyState,
+        selectedCurrencyCode = currencyState.selectedCurrencyCode,
+        onDismissRequest = { viewModel.handleAction(OverviewScreenAction.OnDismissRequest) },
+        onCurrencySelected = {
+            currenciesViewModel.selectCurrency(it)
+        }
+    )
+
     if (state.isPresentingEditPerson) {
         PersonOptionsDialog(
             onDismiss = { viewModel.handleAction(OverviewScreenAction.OnDismissRequest) },
@@ -56,10 +69,6 @@ fun OverviewRoute(viewModel: OverviewViewModel = koinViewModel()) {
         )
     }
 
-    CurrenciesBottomSheet(
-        isVisible = state.isPresentingCurrencies,
-        onDismissRequest = { viewModel.handleAction(OverviewScreenAction.OnDismissRequest) }
-    )
 
     OverviewScreen(
         state = state,

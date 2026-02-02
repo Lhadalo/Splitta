@@ -17,41 +17,25 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-
-data class CurrenciesState(
-    val isLoading: Boolean = false,
-    val currencies: List<CurrencyUI> = emptyList(),
-    val suggestedCurrencies: List<CurrencyUI> = emptyList(),
-    val selectedCurrency: CurrencyUI? = null
-)
 
 class CurrenciesViewModel(
     private val getExchangeRatesUseCase: GetExchangeRatesUseCase,
     private val preferences: AppPreferences
 ) : ViewModel() {
     private val _state = MutableStateFlow(CurrenciesState())
-
     private val selectedCurrencyCode = preferences.getCurrentCurrencyCodeAsFlow()
 
     val state = combine(
         _state,
         selectedCurrencyCode
     ) { state, currencyCode ->
-        state.copy(selectedCurrency = state.currencies.find { it.code == currencyCode.name })
+        state.copy(selectedCurrencyCode = currencyCode)
     }.onStart {
         loadExchangeRates()
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000L),
-        CurrenciesState(
-            suggestedCurrencies = listOf(
-                CurrencyCode.SEK.mapToCurrencyUI(),
-                CurrencyCode.EUR.mapToCurrencyUI(),
-                CurrencyCode.CZK.mapToCurrencyUI(),
-                CurrencyCode.KRW.mapToCurrencyUI()
-            )
-        )
+        CurrenciesState()
     )
 
     fun selectCurrency(currency: CurrencyUI) {
@@ -60,40 +44,36 @@ class CurrenciesViewModel(
 
     private fun loadExchangeRates() {
         getExchangeRatesUseCase.execute()
-            .onEach { responseState ->
-                when (responseState) {
+            .onEach { response ->
+                when (response) {
                     is ResponseState.Loading -> {
                         _state.emit(CurrenciesState(isLoading = true))
                     }
 
                     is ResponseState.Error -> {
                         _state.emit(CurrenciesState(isLoading = false))
-                        Log.d("ViewModel", "Is Error: ${responseState.message}")
+                        Log.d("ViewModel", "Is Error: ${response.message}")
                     }
 
                     is ResponseState.Success -> {
-                        val currencies = responseState.data
+                        val currencies = response.data
                             .map { it.mapToCurrencyUI() }
-
-                        val suggestedCurrencies = listOf<CurrencyUI>()
-
                         _state.emit(
-                            state.value.copy(
+                            _state.value.copy(
                                 currencies = currencies,
+                                isLoading = false,
+                                suggestedCurrencies = listOf(
+                                    CurrencyCode.SEK.mapToCurrencyUI(),
+                                    CurrencyCode.EUR.mapToCurrencyUI(),
+                                    CurrencyCode.CZK.mapToCurrencyUI(),
+                                    CurrencyCode.KRW.mapToCurrencyUI()
+                                )
                             )
                         )
                     }
                 }
             }
             .launchIn(viewModelScope)
-    }
-
-    fun showDialog(currency: CurrencyUI) {
-        _state.update { it.copy(selectedCurrency = currency) }
-    }
-
-    fun hideDialog() {
-        _state.update { it.copy(selectedCurrency = null) }
     }
 
     fun CurrencyCode.mapToCurrencyUI(): CurrencyUI {

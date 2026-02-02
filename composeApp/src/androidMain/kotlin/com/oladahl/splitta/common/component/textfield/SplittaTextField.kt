@@ -1,10 +1,10 @@
-package com.oladahl.splitta.common.component
+package com.oladahl.splitta.common.component.textfield
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,11 +22,10 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
@@ -46,6 +47,7 @@ import com.oladahl.splitta.domain.model.CurrencyCode
 import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.Spacing
 import com.oladahl.splitta.theme.SplittaTheme
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -54,30 +56,33 @@ fun SplittaTextField(
     modifier: Modifier = Modifier,
     placeholder: String = "",
     errorMessage: String? = null,
+    autoFocus: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     trailingContent: @Composable (RowScope.() -> Unit) = {}
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val focusRequester = remember { FocusRequester() }
+    val progress by animateProgressAsState(state)
     var isFocused by remember { mutableStateOf(false) }
-    val borderColor by animateColorAsState(
-        targetValue =
-            if (errorMessage != null) MaterialTheme.colorScheme.error
-            else {
-                if (isFocused) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.outline
-            }
+    val borderColor by animateBorderColorAsState(
+        isFocused = isFocused,
+        hasError = errorMessage != null
     )
 
-    val hasText by remember { derivedStateOf { state.text.isNotEmpty() } }
-    val progress by animateFloatAsState(
-        targetValue = if (hasText) 1f else 0f,
-        label = "placeholderProgress",
-        animationSpec = MotionScheme.standard().slowSpatialSpec()
-    )
+    LaunchedEffect(Unit) {
+        if (autoFocus) {
+            delay(500)
+            focusRequester.requestFocus()
+        }
+    }
 
     BasicTextField(
-        modifier = modifier.onFocusChanged { focusState ->
-            isFocused = focusState.isFocused
-        },
+        modifier = modifier
+            .focusable(interactionSource = interactionSource)
+            .focusRequester(focusRequester)
+            .onFocusChanged { focusState ->
+                isFocused = focusState.isFocused
+            },
         state = state,
         textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
         lineLimits = TextFieldLineLimits.SingleLine,
@@ -149,7 +154,6 @@ private fun SplittaTextFieldPreview() {
         SplittaTextField(
             state = rememberTextFieldState(""),
             placeholder = "Name",
-            errorMessage = "This is error!",
             trailingContent = {
                 Text(
                     text = "PLN",

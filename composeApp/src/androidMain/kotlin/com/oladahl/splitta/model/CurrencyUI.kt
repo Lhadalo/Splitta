@@ -1,9 +1,9 @@
 package com.oladahl.splitta.model
 
 import com.oladahl.splitta.R
+import com.oladahl.splitta.common.util.mapToDrawableResource
 import com.oladahl.splitta.domain.model.Currency
 import com.oladahl.splitta.domain.model.CurrencyCode
-import com.oladahl.splitta.common.util.mapToDrawableResource
 
 data class CurrencyUI(
     val code: String,
@@ -12,6 +12,13 @@ data class CurrencyUI(
     val flagIcon: Int
 ) {
     companion object {
+        val Default: CurrencyUI = CurrencyUI(
+            code = CurrencyCode.Default.name,
+            rate = 1.0,
+            country = CurrencyCode.Default.country,
+            flagIcon = CurrencyCode.Default.flag.mapToDrawableResource()
+        )
+
         fun forPreview(): CurrencyUI {
             return CurrencyUI(
                 code = "AFN",

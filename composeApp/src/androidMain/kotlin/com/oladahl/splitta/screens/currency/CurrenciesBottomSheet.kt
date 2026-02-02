@@ -12,31 +12,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.common.component.AnimatedBottomSheet
 import com.oladahl.splitta.common.extension.itemsWithDivider
+import com.oladahl.splitta.domain.model.CurrencyCode
 import com.oladahl.splitta.model.CurrencyUI
 import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.SplittaTheme
-import com.oladahl.splitta.util.ConnectivityObserver
-import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurrenciesBottomSheet(
     isVisible: Boolean,
-    onDismissRequest: () -> Unit
+    selectedCurrencyCode: CurrencyCode,
+    state: CurrenciesState,
+    onDismissRequest: () -> Unit,
+    onCurrencySelected: (CurrencyUI) -> Unit
 ) {
-    val viewModel = koinViewModel<CurrenciesViewModel>()
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
-    val connectivityObserver = koinInject<ConnectivityObserver>()
-    val isConnected by connectivityObserver.isConnected.collectAsStateWithLifecycle(false)
+    val selectedCurrency = remember(selectedCurrencyCode) {
+        state.currencies.find { it.code == selectedCurrencyCode.name } ?: CurrencyUI.Default
+    }
 
     AnimatedBottomSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
@@ -45,16 +43,16 @@ fun CurrenciesBottomSheet(
         modifier = Modifier.statusBarsPadding()
     ) {
         CurrenciesBottomSheetContent(
-            isConnected = isConnected,
+            selectedCurrency = selectedCurrency,
             state = state,
-            onCurrencyClick = viewModel::selectCurrency
+            onCurrencyClick = { onCurrencySelected(it) }
         )
     }
 }
 
 @Composable
 private fun CurrenciesBottomSheetContent(
-    isConnected: Boolean,
+    selectedCurrency: CurrencyUI,
     state: CurrenciesState,
     onCurrencyClick: (CurrencyUI) -> Unit
 ) {
@@ -85,7 +83,7 @@ private fun CurrenciesBottomSheetContent(
                     CurrencyItem(
                         currency = currency,
                         onClick = { onCurrencyClick(currency) },
-                        isChecked = currency.code == state.selectedCurrency?.code
+                        isChecked = currency.code == selectedCurrency.code
                     )
                 }
             }
@@ -104,13 +102,13 @@ private fun CurrenciesBottomSheetContent(
                     CurrencyItem(
                         currency = currency,
                         onClick = { onCurrencyClick(currency) },
-                        isChecked = currency.code == state.selectedCurrency?.code
+                        isChecked = currency.code == selectedCurrency.code
                     )
                 }
             }
         }
 
-        if (state.currencies.isEmpty() && !isConnected) {
+        if (state.currencies.isEmpty()) {
             Text(
                 text = "Could not get currencies. \n\nYou need have been connected to the internet at least once.",
                 modifier = Modifier
@@ -127,7 +125,7 @@ private fun CurrenciesBottomSheetContent(
 private fun CurrenciesBottomSheetPreview() {
     SplittaTheme {
         CurrenciesBottomSheetContent(
-            isConnected = true,
+            selectedCurrency = CurrencyUI.Default,
             state = CurrenciesState(
                 isLoading = false,
                 currencies = CurrencyUI.forPreviews()

@@ -10,8 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -21,32 +20,59 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.common.component.SplittaAppBar
 import com.oladahl.splitta.common.component.SplittaButton
 import com.oladahl.splitta.common.component.SplittaCard
 import com.oladahl.splitta.common.component.SplittaHorizontalDivider
-import com.oladahl.splitta.common.component.SplittaTextField
+import com.oladahl.splitta.common.component.textfield.SplittaTextField
 import com.oladahl.splitta.common.util.mapToDrawableResource
-import com.oladahl.splitta.domain.model.CurrencyCode
+import com.oladahl.splitta.screens.currency.CurrenciesBottomSheet
+import com.oladahl.splitta.screens.currency.CurrenciesViewModel
 import com.oladahl.splitta.theme.Padding
 import com.oladahl.splitta.theme.SplittaTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun AddExpenseRoute() {
-    AddExpenseScreen()
+fun AddExpenseRoute(viewModel: AddExpenseViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    val currenciesViewModel = koinViewModel<CurrenciesViewModel>()
+    val currencyState by currenciesViewModel.state.collectAsStateWithLifecycle()
+
+    CurrenciesBottomSheet(
+        isVisible = state.isPresentingCurrencies,
+        state = currencyState,
+        selectedCurrencyCode = state.selectedCurrencyCode,
+        onDismissRequest = { viewModel.handleAction(AddExpenseAction.OnDismissRequest) },
+        onCurrencySelected = { viewModel.handleAction(AddExpenseAction.OnCurrencySelected(it)) }
+    )
+
+    AddExpenseScreen(
+        state = state,
+        onAction = viewModel::handleAction
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AddExpenseScreen() {
+private fun AddExpenseScreen(
+    state: AddExpenseState,
+    onAction: (AddExpenseAction) -> Unit
+) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         topBar = {
@@ -71,24 +97,38 @@ private fun AddExpenseScreen() {
                     .weight(1f)
             ) {
                 SplittaTextField(
-                    state = rememberTextFieldState(""),
+                    state = state.title,
                     placeholder = "Title",
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.Next
+                    ),
+                    autoFocus = true,
                     modifier = Modifier
                         .fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(Padding.tiny))
                 SplittaTextField(
-                    state = rememberTextFieldState(""),
+                    state = state.amount,
                     placeholder = "Amount",
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
                     trailingContent = {
                         Text(
-                            text = "SEK",
+                            text = state.selectedCurrencyCode.name,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal),
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f),
                         )
-                        IconButton(onClick = {}, shape = CircleShape) {
+                        val flag = remember(state.selectedCurrencyCode) {
+                            state.selectedCurrencyCode.flag.mapToDrawableResource()
+                        }
+                        IconButton(
+                            onClick = { onAction(AddExpenseAction.OnCurrencyClick) },
+                        ) {
                             Image(
-                                imageVector = ImageVector.vectorResource(CurrencyCode.SEK.flag.mapToDrawableResource()),
+                                imageVector = ImageVector.vectorResource(flag),
                                 contentDescription = null,
                                 modifier = Modifier.size(26.dp)
                             )
@@ -114,7 +154,7 @@ private fun AddExpenseScreen() {
             }
             SplittaButton(
                 title = "Add expense",
-                onClick = {},
+                onClick = { onAction(AddExpenseAction.OnAddExpenseClick) },
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -159,6 +199,9 @@ private fun ExpenseRowItem(
 @Preview(showBackground = true)
 fun AddExpenseScreenPreview() {
     SplittaTheme {
-        AddExpenseScreen()
+        AddExpenseScreen(
+            state = AddExpenseState(),
+            onAction = {}
+        )
     }
 }

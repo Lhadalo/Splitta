@@ -1,4 +1,4 @@
-package com.oladahl.splitta.common.component
+package com.oladahl.splitta.common.component.textfield
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box

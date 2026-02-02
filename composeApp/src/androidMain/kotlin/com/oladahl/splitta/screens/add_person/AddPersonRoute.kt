@@ -30,7 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oladahl.splitta.R
 import com.oladahl.splitta.common.component.SplittaAppBar
 import com.oladahl.splitta.common.component.SplittaButton
-import com.oladahl.splitta.common.component.SplittaTextField
+import com.oladahl.splitta.common.component.textfield.SplittaTextField
 import com.oladahl.splitta.common.util.SingleEventEffect
 import com.oladahl.splitta.common.util.value
 import com.oladahl.splitta.theme.Padding
